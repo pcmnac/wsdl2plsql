@@ -1,13 +1,10 @@
 package br.gov.serpro.wsdl2pl.writer;
 
-import static org.junit.Assert.*;
-
-import static org.junit.Assert.assertThat;
-import static org.hamcrest.CoreMatchers.containsString;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.predic8.wsdl.Definitions;
 import com.predic8.wsdl.WSDLParser;
@@ -28,7 +25,7 @@ public class FunctionBodyWriterTest {
 
 		String output = new FunctionBodyWriter(c).write();
 
-		assertTrue("Output should contain debugging (dbms_output) calls", output.contains("dbms_output"));
+		assertThat(output).as("debugging (dbms_output) calls").contains("dbms_output");
 	}
 
 	@Test
@@ -38,7 +35,7 @@ public class FunctionBodyWriterTest {
 
 		String output = new FunctionBodyWriter(c).write();
 
-		assertFalse("Output should not contain debugging (dbms_output) calls", output.contains("dbms_output"));
+		assertThat(output).as("debugging (dbms_output) calls").doesNotContain("dbms_output");
 	}
 	
 	@Test
@@ -49,7 +46,7 @@ public class FunctionBodyWriterTest {
 		
 		final String expected = "raise_application_error(-20001, ex_soap_fault.m_faultstring);";
 		
-		assertThat(output, containsString(expected));
+		assertThat(output).contains(expected);
 	}
 
 	@Test
@@ -66,9 +63,9 @@ public class FunctionBodyWriterTest {
 
 		final String output = new FunctionBodyWriter(context).write();
 
-		assertThat(output, containsString("pr_post(wp_url, wl_request, 'https://oracle-base.com/webservices/server.php/ws_add', wl_response_status, wl_response_text)"));
-		assertThat(output, containsString("when err_xml_parsing then"));
-		assertThat(output, containsString("raise_application_error(-20001, 'HTTP request failed with status ' || wl_response_status)"));
+		assertThat(output).contains("pr_post(wp_url, wl_request, 'https://oracle-base.com/webservices/server.php/ws_add', wl_response_status, wl_response_text)");
+		assertThat(output).contains("when err_xml_parsing then");
+		assertThat(output).contains("raise_application_error(-20001, 'HTTP request failed with status ' || wl_response_status)");
 	}
 
 	private Context makeContext() {
