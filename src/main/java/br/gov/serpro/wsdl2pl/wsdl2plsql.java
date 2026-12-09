@@ -63,7 +63,10 @@ public class wsdl2plsql implements Runnable {
   public void run() {
     WSDLParser parser = new WSDLParser();
 
-    new File(destDir).mkdirs();
+    File destination = new File(destDir);
+    if (!destination.isDirectory() && !destination.mkdirs()) {
+      throw new IllegalStateException("Cannot create the destination directory " + destDir);
+    }
 
     L.info("Parsing WSDL from " + wsdlUrl);
     Definitions defs = parser.parse(wsdlUrl);
@@ -161,7 +164,7 @@ public class wsdl2plsql implements Runnable {
 
           L.info(
               String.format(
-                  "WSDL parsed successfully!\n\nFiles generated:\n  - %s\n  - %s\n  - %s",
+                  "WSDL parsed successfully!%n%nFiles generated:%n  - %s%n  - %s%n  - %s",
                   specFileName.getCanonicalPath(),
                   bodyFileName.getCanonicalPath(),
                   testsFileName.getCanonicalPath()));

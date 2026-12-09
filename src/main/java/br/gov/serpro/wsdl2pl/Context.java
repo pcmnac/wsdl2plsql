@@ -257,14 +257,17 @@ public class Context {
 
   public String generateNamespaceDeclarations() {
 
-    String decl = "";
+    StringBuilder decl = new StringBuilder();
 
-    for (String uri : namespacePrefixes.keySet()) {
-      String prefix = namespacePrefixes.get(uri);
-      decl += "xmlns:" + prefix + "=\"" + uri + "\" ";
+    for (Map.Entry<String, String> entry : namespacePrefixes.entrySet()) {
+      decl.append("xmlns:")
+          .append(entry.getValue())
+          .append("=\"")
+          .append(entry.getKey())
+          .append("\" ");
     }
 
-    return decl;
+    return decl.toString();
   }
 
   public void registerSoapFaultException(Exception exception) {
