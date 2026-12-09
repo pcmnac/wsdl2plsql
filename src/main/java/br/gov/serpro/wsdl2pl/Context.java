@@ -15,7 +15,7 @@ import com.predic8.wsdl.Binding;
 import com.predic8.wsdl.Definitions;
 import com.predic8.wsdl.Port;
 import com.predic8.wsdl.Service;
-import groovy.xml.QName;
+import groovy.namespace.QName;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;

@@ -4,7 +4,7 @@ import br.gov.serpro.wsdl2pl.Context;
 import br.gov.serpro.wsdl2pl.emitter.IKeywordEmitter;
 import com.predic8.schema.Element;
 import com.predic8.wsdl.Definitions;
-import groovy.xml.QName;
+import groovy.namespace.QName;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;

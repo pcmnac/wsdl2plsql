@@ -34,7 +34,7 @@ import com.predic8.wsdl.Operation;
 import com.predic8.wsdl.Part;
 import com.predic8.wsdl.Port;
 import com.predic8.wsdl.Types;
-import groovy.xml.QName;
+import groovy.namespace.QName;
 
 public abstract class OperationParser {
   private Context context;

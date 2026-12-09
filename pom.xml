@@ -41,7 +41,7 @@
     <maven.compiler.release>21</maven.compiler.release>
 
     <!-- Dependencies -->
-    <soa-model-core.version>1.6.4</soa-model-core.version>
+    <soa-model-core.version>2.2.0</soa-model-core.version>
     <commons-cli.version>1.11.0</commons-cli.version>
     <mustache.version>0.9.14</mustache.version>
     <slf4j.version>2.0.20</slf4j.version>
