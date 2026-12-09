@@ -1,0 +1,46 @@
+version: 2
+
+# Every dependency and Maven plugin is pinned exactly (pom.xml properties, enforced by maven-enforcer-plugin;
+# the Maven wrapper carries checksums), every GitHub Action by commit SHA — see README "Supply-chain
+# protections". Dependabot is what moves those pins: each bump is a reviewable diff. `cooldown`: never
+# a release under 3 days old, and Maven majors wait 7 days (`semver-major-days` is rejected for
+# github-actions, which would make Dependabot ignore the whole file).
+
+updates:
+  - package-ecosystem: 'maven'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    groups:
+      minor-and-patch:
+        update-types:
+          - 'minor'
+          - 'patch'
+    commit-message:
+      prefix: '⬆️'
+    labels:
+      - 'dependencies'
+
+  # Actions are pinned as `uses: owner/repo@<sha> # vX.Y.Z`; Dependabot bumps SHA + comment together.
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        update-types:
+          - 'minor'
+          - 'patch'
+    commit-message:
+      prefix: '⬆️'
+    labels:
+      - 'dependencies'
