@@ -1,107 +1,103 @@
 package br.gov.serpro.wsdl2pl.emitter;
 
-public interface IKeywordEmitter
-{
-    String create();
+public interface IKeywordEmitter {
+  String create();
 
-    String createOrReplace();
+  String createOrReplace();
 
-    String as();
+  String as();
 
-    String is();
+  String is();
 
-    String nullKey();
+  String nullKey();
 
-    String function();
+  String function();
 
-    String type();
+  String type();
 
-    String record();
+  String record();
 
-    String packageKey();
+  String packageKey();
 
-    String begin();
+  String begin();
 
-    String end();
+  String end();
 
-    String ifKey();
+  String ifKey();
 
-    String elseKey();
+  String elseKey();
 
-    String forKey();
+  String forKey();
 
-    String not();
+  String not();
 
-    String and();
+  String and();
 
-    String then();
+  String then();
 
-    String count();
+  String count();
 
-    String first();
+  String first();
 
-    String last();
+  String last();
 
-    String loop();
+  String loop();
 
-    String in();
+  String in();
 
-    String of();
+  String of();
 
-    String varray();
+  String varray();
 
-    String number();
+  String number();
 
-    String returnKey();
+  String returnKey();
 
-    String out();
+  String out();
 
-    String inOut();
+  String inOut();
 
-    String varchar2();
+  String varchar2();
 
-    String defaultKey();
+  String defaultKey();
 
-    String body();
+  String body();
 
-    String clob();
+  String clob();
 
-    String xmlType();
+  String xmlType();
 
-    String declare();
+  String declare();
 
-    String whileKey();
+  String whileKey();
 
-    String booleanKey();
+  String booleanKey();
 
-    String integer();
+  String integer();
 
-    String date();
-    
-    String timestampWithTimeZone();
+  String date();
 
-    String exception();
+  String timestampWithTimeZone();
 
-    String raise();
+  String exception();
 
-    String elseif();
+  String raise();
 
-    String when();
+  String elseif();
 
-    String others();
+  String when();
 
-    String extend();
+  String others();
 
-    String procedure();
+  String extend();
 
-    String exceptionInit();
+  String procedure();
 
-    String pragma();
-    
-    String raiseApplicationError();
+  String exceptionInit();
 
-    String blob();
-    
-    
+  String pragma();
 
+  String raiseApplicationError();
+
+  String blob();
 }
