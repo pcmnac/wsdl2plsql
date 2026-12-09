@@ -26,7 +26,7 @@ import com.predic8.schema.Sequence;
 import com.predic8.schema.SimpleType;
 import com.predic8.schema.TypeDefinition;
 import com.predic8.wsdl.Types;
-import groovy.xml.QName;
+import groovy.namespace.QName;
 import java.util.ArrayList;
 import java.util.List;
 

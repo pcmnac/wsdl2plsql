@@ -7,7 +7,7 @@ import br.gov.serpro.wsdl2pl.util.K;
 import br.gov.serpro.wsdl2pl.util.SB;
 import br.gov.serpro.wsdl2pl.util.U;
 import com.predic8.schema.ComplexType;
-import groovy.xml.QName;
+import groovy.namespace.QName;
 import java.util.ArrayList;
 import java.util.List;
 

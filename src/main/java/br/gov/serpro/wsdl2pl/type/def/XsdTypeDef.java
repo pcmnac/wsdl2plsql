@@ -2,7 +2,7 @@ package br.gov.serpro.wsdl2pl.type.def;
 
 import br.gov.serpro.wsdl2pl.Context;
 import br.gov.serpro.wsdl2pl.util.U;
-import groovy.xml.QName;
+import groovy.namespace.QName;
 
 public class XsdTypeDef implements ITypeDef {
 
