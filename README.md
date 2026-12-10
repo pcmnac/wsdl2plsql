@@ -95,6 +95,10 @@ The code lives on the default branch since this reorganisation; earlier it was o
 (the default branch had just a README). Contributors in the history include Paulo Coutinho, Thiago Arrais and Fernando Costa; package
 names (`br.gov.serpro...`) come from the original work.
 
+## Documentation
+
+[AGENTS.md](./AGENTS.md) (notes for coding agents), [docs/adr](./docs/adr/README.md) (decision records) and [CONTRIBUTING.md](./CONTRIBUTING.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Copyright holder as in that file.
