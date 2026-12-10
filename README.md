@@ -15,7 +15,7 @@ It is a plain Java command-line program (parsing is done with the `soa-model-cor
 ## Build and run
 
 ```sh
-./mvnw -B -ntp package            # tests, Spotless, SpotBugs and the executable jar target/wsdl2plsql.jar
+./mvnw -B -ntp verify             # tests, executable jar target/wsdl2plsql.jar, then Spotless and SpotBugs
 java -jar target/wsdl2plsql.jar -n pk_calc -i src/test/resources/sample-service.wsdl -o out
 ```
 
