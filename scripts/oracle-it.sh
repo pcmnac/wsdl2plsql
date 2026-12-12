@@ -56,7 +56,7 @@ ALTER SESSION SET CONTAINER=$PDB;
 BEGIN
   DBMS_NETWORK_ACL_ADMIN.APPEND_HOST_ACE(
     host => '127.0.0.1', lower_port => $MOCK_PORT, upper_port => $MOCK_PORT,
-    ace => xs\$ace_type(privilege_list => xs\$name_list('connect', 'resolve'),
+    ace => xs\$ace_type(privilege_list => xs\$name_list('connect'),
                         principal_name => UPPER('$APP'), principal_type => xs_acl.ptype_db));
 END;
 /
