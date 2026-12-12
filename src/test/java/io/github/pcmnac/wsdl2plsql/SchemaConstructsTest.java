@@ -89,6 +89,22 @@ class SchemaConstructsTest {
   }
 
   @Test
+  void listAndUnionTypesAreSentAsText(@TempDir Path dir) throws IOException {
+    String body =
+        generate(
+            wsdl(
+                """
+                <xs:simpleType name="Ids"><xs:list itemType="xs:int"/></xs:simpleType>
+                <xs:simpleType name="Either"><xs:union memberTypes="xs:int xs:string"/></xs:simpleType>
+                """,
+                "<xs:sequence><xs:element name=\"ids\" type=\"tns:Ids\"/><xs:element name=\"either\" type=\"tns:Either\"/></xs:sequence>"),
+            false,
+            dir);
+
+    assertThat(body).contains("wp_ids IN CLOB").contains("wp_either IN CLOB");
+  }
+
+  @Test
   void aChoiceBecomesOptionalParametersSoOnlyTheChosenOneIsSent(@TempDir Path dir)
       throws IOException {
     String body =
