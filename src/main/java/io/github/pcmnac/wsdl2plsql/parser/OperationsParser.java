@@ -2,7 +2,9 @@ package io.github.pcmnac.wsdl2plsql.parser;
 
 import com.predic8.wsdl.AbstractBinding;
 import com.predic8.wsdl.AbstractSOAPBinding;
+import com.predic8.wsdl.AbstractSOAPBody;
 import com.predic8.wsdl.Binding;
+import com.predic8.wsdl.BindingElement;
 import com.predic8.wsdl.BindingOperation;
 import com.predic8.wsdl.ExtensibilityOperation;
 import com.predic8.wsdl.Operation;
@@ -11,7 +13,9 @@ import com.predic8.wsdl.PortType;
 import com.predic8.wsdl.Service;
 import io.github.pcmnac.wsdl2plsql.Context;
 import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class OperationsParser {
   private Context context;
@@ -67,6 +71,16 @@ public class OperationsParser {
                       ? extensibilityOperation.getStyle()
                       : defaultStyle;
 
+              if (usesEncoding(bindingOperation)) {
+                // SOAP section 5 encoding (use="encoded") is not literal XML: the request would be
+                // rejected by the server, so the operation is refused (or skipped with --lenient)
+                context.unsupported(
+                    "Operation '"
+                        + operation.getName()
+                        + "' uses SOAP encoding (use=\"encoded\"); only use=\"literal\" is supported.");
+                continue;
+              }
+
               OperationParser parser = OperationParser.getInstance(context, operationStyle);
 
               parser.parse(port, operation, bindingOperation);
@@ -75,5 +89,17 @@ public class OperationsParser {
         }
       }
     }
+  }
+
+  private static boolean usesEncoding(BindingOperation bindingOperation) {
+    List<BindingElement> elements = new ArrayList<>();
+    if (bindingOperation.getInput() != null) {
+      elements.addAll(bindingOperation.getInput().getBindingElements());
+    }
+    if (bindingOperation.getOutput() != null) {
+      elements.addAll(bindingOperation.getOutput().getBindingElements());
+    }
+    return elements.stream()
+        .anyMatch(e -> e instanceof AbstractSOAPBody body && "encoded".equals(body.getUse()));
   }
 }

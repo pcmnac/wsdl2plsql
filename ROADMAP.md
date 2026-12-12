@@ -16,7 +16,7 @@ What is planned, in rough order. It is a statement of intent, not a promise; the
 
 ## Not planned
 
-- REST/JSON clients, MTOM/SwA attachments, WS-Security signing and encryption (the generated client supports HTTP Basic, extra
+- REST/JSON clients, SOAP section 5 encoding (`use="encoded"`), MTOM/SwA attachments, WS-Security signing and encryption (the generated client supports HTTP Basic, extra
   headers and a wallet for TLS).
 
 Ideas and corrections are welcome as [issues](https://github.com/pcmnac/wsdl2plsql/issues).
