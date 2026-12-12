@@ -93,7 +93,7 @@ should be tested against your service.
 
 The code lives on the default branch since this reorganisation; earlier it was only on the `dev-root` branch under `code/wsdl2plsql`
 (the default branch had just a README). Contributors in the history include Paulo Coutinho, Thiago Arrais and Fernando Costa; package
-names (`br.gov.serpro...`) come from the original work.
+names (`br.gov.serpro...`) came from the original work and were moved to `io.github.pcmnac.wsdl2plsql` once the project was maintained independently.
 
 ## Documentation
 

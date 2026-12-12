@@ -5,7 +5,7 @@ service from its WSDL. Parsing uses `soa-model-core` (predic8), templating uses 
 
 ## Layout
 
-- `src/main/java/br/gov/serpro/wsdl2pl/`: `wsdl2plsql.java` (CLI entry), `parser/`, `type/`, `emitter/`, `writer/`, `Context`, `util/`.
+- `src/main/java/io/github/pcmnac/wsdl2plsql/`: `wsdl2plsql.java` (CLI entry), `parser/`, `type/`, `emitter/`, `writer/`, `Context`, `util/`.
 - `src/main/resources/util-functions.txt.mustache`: shared PL/SQL helper template.
 - `src/test/`: JUnit 5 + AssertJ tests; `resources/sample-service.wsdl` and `resources/golden/` (expected generated output).
 - `config/spotbugs-exclude.xml`: documented SpotBugs exclusions.
@@ -27,7 +27,7 @@ service from its WSDL. Parsing uses `soa-model-core` (predic8), templating uses 
 - Generator output is covered by a golden-file test (`GeneratorGoldenTest`). If output changes on purpose, regenerate the three
   files in `src/test/resources/golden` with the command above and review the diff.
 - Dependabot commits use the `⬆️` prefix.
-- Keep the legacy names (`wsdl2plsql` class, `br.gov.serpro` packages); SpotBugs exclusions say why.
+- Keep the legacy `wsdl2plsql` class name; SpotBugs exclusions say why.
 - GitHub Actions are pinned by commit SHA with a `# vX.Y.Z` comment.
 
 ## Do not
