@@ -262,6 +262,22 @@ public class Context {
     return U.findElement(element, getDefs());
   }
 
+  /** A global attribute declaration, looked up in every schema of the WSDL; null when absent. */
+  public com.predic8.schema.Attribute findAttribute(groovy.namespace.QName name) {
+    for (com.predic8.wsdl.Types types : getDefs().getTypes()) {
+      if (types == null) {
+        continue;
+      }
+      for (com.predic8.schema.Schema schema : types.getAllSchemas()) {
+        com.predic8.schema.Attribute attribute = schema.getAttribute(name);
+        if (attribute != null) {
+          return attribute;
+        }
+      }
+    }
+    return null;
+  }
+
   public String getPrefix(String namespace) {
     return namespacePrefixes.containsKey(namespace) ? namespacePrefixes.get(namespace) : "";
   }

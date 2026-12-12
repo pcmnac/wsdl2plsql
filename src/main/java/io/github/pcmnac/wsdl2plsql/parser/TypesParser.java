@@ -24,6 +24,8 @@ import io.github.pcmnac.wsdl2plsql.util.U;
 import java.util.List;
 
 public class TypesParser {
+  private static final String XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace";
+
   private Context context;
   private boolean defaultExceptionsAdded;
 
@@ -282,30 +284,49 @@ public class TypesParser {
     }
 
     // XML attributes become fields too (named m_attr_<name>), written into the opening tag.
-    for (com.predic8.schema.Attribute attribute : ContentModel.attributesOf(complexType)) {
-      if (attribute.getRef() != null || attribute.getName() == null) {
+    for (com.predic8.schema.Attribute declared : ContentModel.attributesOf(complexType)) {
+      com.predic8.schema.Attribute attribute = declared;
+      String attributeName = declared.getName();
+      String xmlName = null;
+      String attributeNamespace = null;
+
+      if (declared.getRef() != null) {
+        QName ref = declared.getRef();
+        attributeName = ref.getLocalPart();
+        if (XML_NAMESPACE.equals(ref.getNamespaceURI())) {
+          // xml:lang, xml:space ...: the xml prefix is always bound
+          xmlName = "xml:" + attributeName;
+          attribute = null;
+        } else {
+          attribute = context.findAttribute(ref);
+          if (attribute == null) {
+            context.unsupported(
+                "attribute reference '"
+                    + ref
+                    + "' of complex type '"
+                    + complexType.getName()
+                    + "' points to no attribute declaration.");
+            continue;
+          }
+          attributeNamespace = ref.getNamespaceURI();
+          String prefix = context.getPrefix(attributeNamespace);
+          xmlName = prefix.isEmpty() ? attributeName : prefix + ":" + attributeName;
+        }
+      }
+      if (attributeName == null) {
         context.unsupported(
-            "attribute reference '"
-                + attribute.getRef()
-                + "' of complex type '"
-                + complexType.getName()
-                + "' is not supported.");
+            "an attribute of complex type '" + complexType.getName() + "' has no name.");
         continue;
       }
 
       ITypeDef attributeType;
-      QName type = attribute.getType();
+      QName type = attribute == null ? null : attribute.getType();
       if (type == null) {
-        if (attribute.getSimpleType() != null) {
-          context.unsupported(
-              "attribute '"
-                  + attribute.getName()
-                  + "' of complex type '"
-                  + complexType.getName()
-                  + "' has an inline type; give it a named type.");
-          continue;
+        if (attribute != null && attribute.getSimpleType() != null) {
+          attributeType = new SimpleTypeDef(context, attribute.getSimpleType());
+        } else {
+          attributeType = new XsdTypeDef(context, new QName(K.Uri.XML_SCHEMA, "string"));
         }
-        attributeType = new XsdTypeDef(context, new QName(K.Uri.XML_SCHEMA, "string"));
       } else if (U.isNativeSchemaType(type)) {
         attributeType = new XsdTypeDef(context, type);
       } else if (context.containsSimpleType(type)) {
@@ -313,7 +334,7 @@ public class TypesParser {
       } else {
         context.unsupported(
             "attribute '"
-                + attribute.getName()
+                + attributeName
                 + "' of complex type '"
                 + complexType.getName()
                 + "' has type '"
@@ -322,8 +343,10 @@ public class TypesParser {
         continue;
       }
 
-      ElementInfo attributeInfo = new ElementInfo(attribute.getName());
+      ElementInfo attributeInfo = new ElementInfo(attributeName);
       attributeInfo.setAttribute(true);
+      attributeInfo.setXmlName(xmlName);
+      attributeInfo.setNamespace(attributeNamespace);
       attributeInfo.setOptional(true);
       Field field = new Field(context, recordType, attributeInfo);
       field.setType(attributeType);

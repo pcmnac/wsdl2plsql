@@ -2,7 +2,7 @@
 
 ## Limitations
 
-- **Constructs rejected with an error** (use `--lenient` to skip them): an `xs:any` directly in the response message, attribute references and attributes of the message
+- **Constructs rejected with an error** (use `--lenient` to skip them): an `xs:any` directly in the response message and attributes of the message
   element itself, `xs:group` references, simple content and repeating groups. The error names the element or type, so nothing is dropped silently.
 - **Supported XSD types** are the ones in the [mapping table](concepts.md#type-mapping); anything else stops generation with
   `Unsupported type`.
