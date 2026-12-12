@@ -4,12 +4,12 @@ What is planned, in rough order. It is a statement of intent, not a promise; the
 
 ## Next
 
-- **Distribution:** the container image on GHCR is built by the release workflow from the first tag; then a Homebrew tap, and Maven Central if there is demand for using the generator as a library.
+- **Distribution:** the jar, checksums and the container image on GHCR ship with each release. Next, a Homebrew tap. Maven Central only if someone needs the generator as a library or a Maven/Gradle plugin; a command-line tool does not need it.
 
 ## Later
 
-- **More of the WSDL/XSD space:** `xs:any` directly in a response message, `xs:group` references, simple content (text with
-  attributes), repeating groups, `totalDigits`/`fractionDigits` and date-range facets, WS-Addressing headers.
+- **More of the WSDL/XSD space:** `xs:any` directly in a response message, simple content (text with
+  attributes), repeating groups, date-range facets, WS-Addressing headers.
 - **Templates:** move more of the static PL/SQL of the writers into Mustache templates, with the golden tests as the safety net.
 - **More Oracle versions in CI:** the integration job runs Oracle Database Free; add 19c if an image can be used in CI.
 - **Real-world WSDL corpus:** tests against a larger set of published WSDLs, not only the examples.

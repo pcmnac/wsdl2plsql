@@ -32,6 +32,8 @@ public class FacetValidator extends BaseInputValidator {
   private String maxInclusive;
   private String minExclusive;
   private String maxExclusive;
+  private Integer totalDigits;
+  private Integer fractionDigits;
 
   public FacetValidator(Context context, InValidator enumeration) {
     super(context);
@@ -47,7 +49,9 @@ public class FacetValidator extends BaseInputValidator {
         && minInclusive == null
         && maxInclusive == null
         && minExclusive == null
-        && maxExclusive == null;
+        && maxExclusive == null
+        && totalDigits == null
+        && fractionDigits == null;
   }
 
   public void setLength(String v) {
@@ -84,6 +88,14 @@ public class FacetValidator extends BaseInputValidator {
 
   public void setMaxExclusive(String v) {
     maxExclusive = number(v, "maxExclusive");
+  }
+
+  public void setTotalDigits(String v) {
+    totalDigits = parseLength(v);
+  }
+
+  public void setFractionDigits(String v) {
+    fractionDigits = parseLength(v);
   }
 
   private Integer parseLength(String v) {
@@ -173,6 +185,25 @@ public class FacetValidator extends BaseInputValidator {
           indent,
           varName + " >= " + maxExclusive,
           varName + " must be < " + maxExclusive + ".");
+    }
+    if (totalDigits != null) {
+      // Digits of the value without the sign, the decimal separator or leading zeros.
+      String digits =
+          "REGEXP_REPLACE(REPLACE(TO_CHAR(ABS("
+              + varName
+              + "), 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,'''), '.', ''), '^0+(.)', '\\1')";
+      check(
+          snippet,
+          indent,
+          "LENGTH(" + digits + ") > " + totalDigits,
+          varName + " must have at most " + totalDigits + " digits.");
+    }
+    if (fractionDigits != null) {
+      check(
+          snippet,
+          indent,
+          varName + " <> ROUND(" + varName + ", " + fractionDigits + ")",
+          varName + " must have at most " + fractionDigits + " decimal places.");
     }
     return snippet.toString();
   }
