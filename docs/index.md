@@ -1,3 +1,7 @@
+---
+description: "What wsdl2plsql is: a Java command-line tool that turns a WSDL into an Oracle PL/SQL package that calls the SOAP service with UTL_HTTP."
+---
+
 # wsdl2plsql
 
 ![wsdl2plsql: WSDL in, Oracle PL/SQL package out](images/hero.svg)

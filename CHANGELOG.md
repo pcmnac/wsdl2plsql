@@ -20,6 +20,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `xs:any` inside a type as a raw XML `CLOB` field.
 - Attributes declared with `ref` (a global attribute, or `xml:lang`/`xml:space`) and attributes with an inline simple type.
 - A required `nillable` element sent without a value carries `xsi:nil="true"`.
+- `llms.txt`, `llms-full.txt`, Markdown copies of every page, per-page descriptions, JSON-LD and `robots.txt` on the documentation site; `CITATION.cff`.
 
 ### Changed
 - Java package moved from `br.gov.serpro` to `io.github.pcmnac.wsdl2plsql`.

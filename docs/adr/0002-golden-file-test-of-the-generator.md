@@ -1,3 +1,7 @@
+---
+description: "Decision: test the generator with golden files of the generated PL/SQL."
+---
+
 # 0002. Golden-file test of the whole generator
 
 - Status: Accepted

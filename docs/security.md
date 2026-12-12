@@ -1,3 +1,7 @@
+---
+description: "What the generated client does and does not do about authentication, TLS, ACLs and input validation, and the supply-chain controls of the project."
+---
+
 # Security
 
 The generated package is a starting point, not a hardened client. This page says what it does and what you must provide.

@@ -1,3 +1,7 @@
+---
+description: "Build or download the jar, generate a package from a WSDL, install it in Oracle, grant the network ACL and make the first call."
+---
+
 # Getting started
 
 ## 1. Requirements

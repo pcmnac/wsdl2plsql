@@ -1,3 +1,7 @@
+---
+description: "Decision: Maven wrapper, exact dependency versions and the enforcer rules."
+---
+
 # 0001. Maven wrapper, exact versions and the enforcer
 
 - Status: Accepted

@@ -1,3 +1,7 @@
+---
+description: "Every command-line option: input, package name, output, SOAP version, lenient mode, splitting big WSDLs, filtering services and operations."
+---
+
 # Command line
 
 ```text

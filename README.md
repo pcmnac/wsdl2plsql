@@ -1,5 +1,16 @@
 # wsdl2plsql
 
+> **In short.** `wsdl2plsql` turns a WSDL (SOAP 1.1 or 1.2, document or RPC style) into an Oracle PL/SQL package that calls the service with `UTL_HTTP`:
+> typed functions, records and collections for the messages, SOAP fault handling, input validation from the XSD facets, and a test script.
+> Use it when an Oracle database must consume a SOAP web service. Do not use it for REST/JSON services, or when you need WS-Security
+> signatures or MTOM attachments (not supported).
+>
+> ```sh
+> java -jar wsdl2plsql.jar -i https://example.com/service?wsdl -n pk_service -o out   # then run out/PK_SERVICE_spc.sql and out/PK_SERVICE.sql in Oracle
+> ```
+>
+> Documentation: <https://pcmnac.github.io/wsdl2plsql/> · for AI assistants: [llms.txt](https://pcmnac.github.io/wsdl2plsql/llms.txt), [llms-full.txt](https://pcmnac.github.io/wsdl2plsql/llms-full.txt)
+
 Generates **PL/SQL client code for a SOAP service from its WSDL**. Given a WSDL, it writes an Oracle package (specification and
 body) with one function per service operation, plus a test script skeleton. The generated code calls the service over HTTP with
 `UTL_HTTP`, builds the SOAP request from typed PL/SQL parameters and maps the response back to PL/SQL values.

@@ -1,3 +1,7 @@
+---
+description: "Index of the architecture decision records of the project."
+---
+
 # Architecture decision records
 
 Short records of decisions that shape this repo. Format (MADR-lite): Title, Status, Context, Decision, Consequences.
