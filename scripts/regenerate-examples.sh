@@ -9,5 +9,6 @@ gen() { # dir wsdl package
   java -jar "$jar" -i "examples/$1/$2" -n "$3" -o "examples/$1/generated"
 }
 gen calculator  calculator.wsdl pk_calculator
+gen calculator-soap12 calculator-soap12.wsdl pk_calculator_soap12
 gen bookstore   bookstore.wsdl  pk_bookstore
 gen weather-rpc weather.wsdl    pk_weather

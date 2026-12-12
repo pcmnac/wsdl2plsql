@@ -780,6 +780,7 @@ public class FunctionBodyWriter extends BaseWriter {
 
     HashMap<String, Object> templateVars = new HashMap<String, Object>();
     templateVars.put("debugging?", getContext().isDebuggingMode());
+    templateVars.put("soap12?", getContext().isSoap12());
 
     Writer writer = m.execute(new StringWriter(), templateVars);
 

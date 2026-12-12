@@ -9,9 +9,6 @@
 - **Only enumeration facets are enforced.** Length, pattern and range restrictions map to the base type with no check.
 - **Messages with several body parts** are not supported ("Output Body message must have at most one part").
 - **`Content-Length` counts characters, not bytes** (`length(wp_data)`), so non-ASCII payloads should be tested against your service.
-- **Envelope version.** The generated envelope uses the `http://schemas.xmlsoap.org/soap/envelope/` namespace and a `text/xml`
-  content type. Check it against your service if it requires another SOAP version.
-- **Exit status.** On a generation error the command prints the problem and exits with status 0 (see [CLI](cli.md#exit-status-and-errors)).
 - **Not compiled in CI.** The tests compare the generated text with the expected output; the PL/SQL is not yet compiled against an
   Oracle database in this repository's CI. Compile it in your environment, and report anything that does not.
 

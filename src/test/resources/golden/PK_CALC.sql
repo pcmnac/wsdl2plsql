@@ -33,7 +33,7 @@ CREATE OR REPLACE PACKAGE BODY pk_calc AS
         utl_http.set_header(wl_request, 'Content-Length', wl_length);
 
         IF wp_soap_action IS NOT NULL THEN
-          utl_http.set_header(wl_request, 'soapAction', wp_soap_action);
+          utl_http.set_header(wl_request, 'SOAPAction', '"' || wp_soap_action || '"');
         END IF;
 
         WHILE wl_index <= wl_length LOOP
