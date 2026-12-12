@@ -1,0 +1,66 @@
+site_name: wsdl2plsql
+site_description: Generate Oracle PL/SQL clients for SOAP services from a WSDL.
+site_url: https://pcmnac.github.io/wsdl2plsql/
+repo_url: https://github.com/pcmnac/wsdl2plsql
+repo_name: pcmnac/wsdl2plsql
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+
+site_dir: _site
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+extra_javascript:
+  - javascripts/mermaid.min.js
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Command line: cli.md
+  - Concepts: concepts.md
+  - Architecture: architecture.md
+  - Generated code: generated-code.md
+  - Examples: examples.md
+  - Security: security.md
+  - FAQ and limitations: faq.md
+  - Decisions:
+      - adr/README.md
+      - adr/0001-maven-wrapper-exact-versions-and-enforcer.md
+      - adr/0002-golden-file-test-of-the-generator.md
+      - adr/0003-spotless-and-spotbugs-in-verify.md
+      - adr/0004-ci-and-security-scanning.md
+      - adr/0005-docs-site-on-zensical.md
