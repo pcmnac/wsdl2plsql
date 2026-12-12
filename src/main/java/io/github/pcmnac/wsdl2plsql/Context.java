@@ -151,6 +151,14 @@ public class Context {
     LoggerFactory.getLogger(Context.class).warn("Ignored, not supported: {}", what);
   }
 
+  /**
+   * A facet that is left unchecked in the generated code. Only a warning: the value is still sent,
+   * the server validates it.
+   */
+  public void warn(String what) {
+    LoggerFactory.getLogger(Context.class).warn("Not validated in PL/SQL: {}", what);
+  }
+
   /** Constructs skipped in lenient mode. */
   public List<String> getIgnored() {
     return ignored;

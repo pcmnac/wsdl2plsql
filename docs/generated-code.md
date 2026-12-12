@@ -28,7 +28,7 @@ sequenceDiagram
     participant H as pr_post (UTL_HTTP)
     participant S as SOAP service
     U->>F: fc_add(2, 3, url)
-    F->>F: validate enumerations
+    F->>F: validate facets (enumeration, length, pattern, range)
     F->>F: build the SOAP envelope (escaped values)
     F->>H: pr_post(url, request, soapAction)
     H->>S: POST (text/xml or application/soap+xml)

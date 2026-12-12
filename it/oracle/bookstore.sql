@@ -35,6 +35,26 @@ BEGIN
             NULL;
     END;
 
+    -- facets: pattern, range and length are checked before anything is sent
+    wl_lines(1).m_isbn := 'not-an-isbn';
+    BEGIN
+        wl_result := pk_bookstore.fc_place_order('ana', 'EXPRESS', wl_lines, 'http://127.0.0.1:8080/bookstore');
+        raise_application_error(-20999, 'expected the isbn pattern to be rejected');
+    EXCEPTION
+        WHEN pk_bookstore.err_input_validation THEN
+            NULL;
+    END;
+    wl_lines(1).m_isbn := '9780131103627';
+    wl_lines(1).m_quantity := 101;
+    BEGIN
+        wl_result := pk_bookstore.fc_place_order('ana', 'EXPRESS', wl_lines, 'http://127.0.0.1:8080/bookstore');
+        raise_application_error(-20999, 'expected quantity 101 to be rejected');
+    EXCEPTION
+        WHEN pk_bookstore.err_input_validation THEN
+            NULL;
+    END;
+    wl_lines(1).m_quantity := 1;
+
     -- Content-Length counts bytes: a name with a non-ASCII character must arrive intact
     wl_result := pk_bookstore.fc_place_order(UNISTR('Jos\00E9'), 'EXPRESS', wl_lines, 'http://127.0.0.1:8080/bookstore');
     IF wl_result.m_order_id <> 'ORD-' || UNISTR('Jos\00E9') || '-EXPRESS' THEN

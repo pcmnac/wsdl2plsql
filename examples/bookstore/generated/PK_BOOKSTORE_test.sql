@@ -142,7 +142,7 @@ BEGIN
 
             wl_line.EXTEND(1);
             wl_line(i2).m_isbn := 'abcdef';
-            wl_line(i2).m_quantity := 1234567890;
+            wl_line(i2).m_quantity := 1;
             wl_line(i2).m_attr_gift := true;
 
         END LOOP;

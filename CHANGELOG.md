@@ -14,6 +14,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `--version`.
 - Oracle integration tests in CI against a strict SOAP mock, a documentation site, examples and ADRs.
 
+- Input validation from the XSD facets `length`, `minLength`, `maxLength`, `pattern` and numeric ranges, besides `enumeration`.
+
 ### Changed
 - Java package moved from `br.gov.serpro` to `io.github.pcmnac.wsdl2plsql`.
 - Generated scripts end with `/` so they run in SQL*Plus and SQLcl.

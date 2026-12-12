@@ -249,7 +249,16 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
             '<soapenv:Envelope ' || wl_ns_map || '>' ||
                 '<soapenv:Header/>' ||
                 '<soapenv:Body>' ||
-                    '<tns:GetBook>' ||
+                    '<tns:GetBook>' ||'';
+
+                        IF LENGTH(wp_isbn) > 13 THEN
+                            RAISE_APPLICATION_ERROR(-20002, 'wp_isbn must have at most 13 characters.');
+                        END IF;
+                        IF NOT REGEXP_LIKE(wp_isbn, '^((\d{13}))$') THEN
+                            RAISE_APPLICATION_ERROR(-20002, 'wp_isbn does not match the required pattern.');
+                        END IF;
+
+                        wl_request := wl_request ||
                         '<tns:isbn>' || (dbms_xmlgen.convert(wp_isbn, dbms_xmlgen.entity_encode)) || '</tns:isbn>' || 
                     '</tns:GetBook>' ||
                 '</soapenv:Body>' ||
@@ -557,8 +566,26 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
                         FOR i6 IN wp_line.FIRST..wp_line.LAST LOOP
                                 wl_request := wl_request ||
 
-                                '<tns:line' || CASE WHEN wp_line(i6).m_attr_gift IS NOT NULL THEN ' gift="' || (CASE wp_line(i6).m_attr_gift WHEN true THEN 'true' ELSE 'false' END) || '"' END || '>' || 
-                                    '<tns:isbn>' || (dbms_xmlgen.convert(wp_line(i6).m_isbn, dbms_xmlgen.entity_encode)) || '</tns:isbn>' || 
+                                '<tns:line' || CASE WHEN wp_line(i6).m_attr_gift IS NOT NULL THEN ' gift="' || (CASE wp_line(i6).m_attr_gift WHEN true THEN 'true' ELSE 'false' END) || '"' END || '>' || '';
+
+                                    IF LENGTH(wp_line(i6).m_isbn) > 13 THEN
+                                        RAISE_APPLICATION_ERROR(-20002, 'wp_line(i6).m_isbn must have at most 13 characters.');
+                                    END IF;
+                                    IF NOT REGEXP_LIKE(wp_line(i6).m_isbn, '^((\d{13}))$') THEN
+                                        RAISE_APPLICATION_ERROR(-20002, 'wp_line(i6).m_isbn does not match the required pattern.');
+                                    END IF;
+
+                                    wl_request := wl_request ||
+                                    '<tns:isbn>' || (dbms_xmlgen.convert(wp_line(i6).m_isbn, dbms_xmlgen.entity_encode)) || '</tns:isbn>' || '';
+
+                                    IF wp_line(i6).m_quantity < 1 THEN
+                                        RAISE_APPLICATION_ERROR(-20002, 'wp_line(i6).m_quantity must be >= 1.');
+                                    END IF;
+                                    IF wp_line(i6).m_quantity > 100 THEN
+                                        RAISE_APPLICATION_ERROR(-20002, 'wp_line(i6).m_quantity must be <= 100.');
+                                    END IF;
+
+                                    wl_request := wl_request ||
                                     '<tns:quantity>' || wp_line(i6).m_quantity || '</tns:quantity>' || 
                                 '</tns:line>' ||
                                 '';

@@ -50,6 +50,45 @@ class SchemaConstructsTest {
   }
 
   @Test
+  void facetsBecomeInputChecks(@TempDir Path dir) throws IOException {
+    String body =
+        generate(
+            wsdl(
+                """
+                <xs:simpleType name="Code"><xs:restriction base="xs:string">
+                  <xs:minLength value="2"/><xs:maxLength value="5"/><xs:pattern value="[A-Z]+"/>
+                </xs:restriction></xs:simpleType>
+                <xs:simpleType name="Qty"><xs:restriction base="xs:int">
+                  <xs:minInclusive value="1"/><xs:maxExclusive value="100"/>
+                </xs:restriction></xs:simpleType>
+                """,
+                "<xs:sequence><xs:element name=\"code\" type=\"tns:Code\"/><xs:element name=\"qty\" type=\"tns:Qty\"/></xs:sequence>"),
+            false,
+            dir);
+
+    assertThat(body)
+        .contains("IF LENGTH(wp_code) < 2 THEN")
+        .contains("IF LENGTH(wp_code) > 5 THEN")
+        .contains("NOT REGEXP_LIKE(wp_code, '^(([A-Z]+))$')")
+        .contains("IF wp_qty < 1 THEN")
+        .contains("IF wp_qty >= 100 THEN")
+        .contains("RAISE_APPLICATION_ERROR(-20002, 'wp_qty must be >= 1.');");
+  }
+
+  @Test
+  void aPatternOracleCannotExpressIsLeftToTheServer(@TempDir Path dir) throws IOException {
+    String body =
+        generate(
+            wsdl(
+                "<xs:simpleType name=\"L\"><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\p{L}+\"/></xs:restriction></xs:simpleType>",
+                "<xs:sequence><xs:element name=\"x\" type=\"tns:L\"/></xs:sequence>"),
+            false,
+            dir);
+
+    assertThat(body).doesNotContain("REGEXP_LIKE");
+  }
+
+  @Test
   void aChoiceBecomesOptionalParametersSoOnlyTheChosenOneIsSent(@TempDir Path dir)
       throws IOException {
     String body =

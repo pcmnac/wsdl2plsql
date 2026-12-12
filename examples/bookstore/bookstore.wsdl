@@ -11,6 +11,13 @@
       <xs:simpleType name="Isbn">
         <xs:restriction base="xs:string">
           <xs:maxLength value="13"/>
+          <xs:pattern value="\d{13}"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType name="Quantity">
+        <xs:restriction base="xs:int">
+          <xs:minInclusive value="1"/>
+          <xs:maxInclusive value="100"/>
         </xs:restriction>
       </xs:simpleType>
 
@@ -48,7 +55,7 @@
       <xs:complexType name="OrderLine">
         <xs:sequence>
           <xs:element name="isbn" type="tns:Isbn"/>
-          <xs:element name="quantity" type="xs:int"/>
+          <xs:element name="quantity" type="tns:Quantity"/>
         </xs:sequence>
         <xs:attribute name="gift" type="xs:boolean"/>
       </xs:complexType>

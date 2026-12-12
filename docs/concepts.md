@@ -40,8 +40,9 @@ Strings are `CLOB` so a value is never silently truncated; dates are converted w
 
 ### Restrictions
 
-A simple type that restricts `string` with **enumeration** facets gets an input validator: passing a value outside the list raises
-`err_input_validation` before any request is sent. Other facets (length, pattern, ranges) are not enforced in PL/SQL.
+A simple type with facets gets an input validator: a value that breaks one raises `err_input_validation` before any request is sent.
+Checked: `enumeration` (strings), `length`, `minLength`, `maxLength`, `pattern` (as `REGEXP_LIKE`, anchored as XSD requires) and
+`minInclusive`/`maxInclusive`/`minExclusive`/`maxExclusive` on numeric types. Facets that cannot be checked are listed in the FAQ.
 
 ## Faults and errors
 

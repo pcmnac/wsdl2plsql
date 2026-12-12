@@ -6,7 +6,7 @@
   element itself, `xs:group` references, simple content and repeating groups. The error names the element or type, so nothing is dropped silently.
 - **Supported XSD types** are the ones in the [mapping table](concepts.md#type-mapping); anything else stops generation with
   `Unsupported type`.
-- **Only enumeration facets are enforced.** Length, pattern and range restrictions map to the base type with no check.
+- **Some facets are left to the server.** `totalDigits`, `fractionDigits`, `whiteSpace`, range facets on dates, and patterns that use constructs Oracle regular expressions lack (`\p{…}`, `\i`, `\c`, character class subtraction) are not checked in PL/SQL. The generator logs a warning for each.
 - **Messages with several body parts** are not supported ("Output Body message must have at most one part").
 - **Verified on one Oracle version.** Besides comparing the generated text with the expected output, CI compiles every example in
   Oracle Database Free 23ai and calls the SOAP 1.1 and 1.2 calculators against a mock server (a sum and a fault each). Other Oracle
