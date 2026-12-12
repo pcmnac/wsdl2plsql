@@ -22,11 +22,7 @@ public class SimpleTypeDef extends XsdTypeDef {
 
     baseType = new XsdTypeDef(context, simpleType.getRestriction().getBase());
 
-    System.out.println(simpleType.getName());
-
     BaseRestriction baseRestriction = simpleType.getRestriction();
-    System.out.println(baseRestriction.getClass());
-
     if (baseRestriction instanceof StringRestriction) {
       InValidator inValidator = null;
 
@@ -40,10 +36,6 @@ public class SimpleTypeDef extends XsdTypeDef {
           inValidator.addValidValue("'" + facet.getValue() + "'");
         }
       }
-    }
-
-    for (Facet facet : baseRestriction.getFacets()) {
-      System.out.println(facet + " - " + facet.getValue());
     }
   }
 

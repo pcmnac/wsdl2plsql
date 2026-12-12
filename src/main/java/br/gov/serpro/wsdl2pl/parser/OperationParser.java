@@ -35,8 +35,12 @@ import com.predic8.wsdl.Part;
 import com.predic8.wsdl.Port;
 import com.predic8.wsdl.Types;
 import groovy.namespace.QName;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public abstract class OperationParser {
+  private static final Logger L = LoggerFactory.getLogger(OperationParser.class);
+
   private Context context;
 
   protected OperationParser() {}
@@ -119,7 +123,7 @@ public abstract class OperationParser {
 
     if (outputSoapBody != null) {
       if (outputSoapBody.getParts() == null || outputSoapBody.getParts().isEmpty()) {
-        System.out.println("Function output have no parts:" + function.getElement().getName());
+        L.debug("Function output has no parts: {}", function.getElement().getName());
       } else if (outputSoapBody.getParts().size() == 1) {
         Part part = outputSoapBody.getParts().get(0);
         function.setReturnType(extractReturnType(part));
@@ -130,7 +134,7 @@ public abstract class OperationParser {
         throw new RuntimeException("Output Body message must have at most one part!");
       }
     } else {
-      System.out.println("Function without output:" + function.getElement().getName());
+      L.debug("Function without output: {}", function.getElement().getName());
     }
 
     // FAULTS
