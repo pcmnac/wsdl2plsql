@@ -27,9 +27,9 @@ public class DocumentStyleOperationParser extends OperationParser {
   private List<Parameter> extractParameters(ComplexType message, Function function) {
     List<Parameter> parameters = new ArrayList<Parameter>();
 
-    if (message.getSequence() != null && message.getSequence().getElements() != null) {
-      for (Element element : message.getSequence().getElements()) {
-        element = getContext().findElement(element);
+    {
+      for (ContentModel.Particle particle : ContentModel.elementsOf(getContext(), message)) {
+        Element element = getContext().findElement(particle.element());
 
         boolean isArray =
             element.getMaxOccurs().equals("unbounded")
@@ -37,6 +37,9 @@ public class DocumentStyleOperationParser extends OperationParser {
 
         if (element.getType() != null) {
           ElementInfo elementInfo = new ElementInfo(element);
+          if (particle.optional()) {
+            elementInfo.setOptional(true);
+          }
           Parameter parameter = new Parameter(getContext(), function, elementInfo);
 
           ITypeDef parameterType = getTypeDef(element.getType());

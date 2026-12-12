@@ -1,16 +1,10 @@
 package io.github.pcmnac.wsdl2plsql.parser;
 
-import com.predic8.schema.ComplexContent;
 import com.predic8.schema.ComplexType;
-import com.predic8.schema.Derivation;
 import com.predic8.schema.Element;
-import com.predic8.schema.Extension;
-import com.predic8.schema.ModelGroup;
 import com.predic8.schema.Schema;
-import com.predic8.schema.SchemaComponent;
 import com.predic8.schema.Sequence;
 import com.predic8.schema.SimpleType;
-import com.predic8.schema.TypeDefinition;
 import com.predic8.wsdl.Types;
 import groovy.namespace.QName;
 import io.github.pcmnac.wsdl2plsql.Context;
@@ -27,7 +21,6 @@ import io.github.pcmnac.wsdl2plsql.type.def.SimpleTypeDef;
 import io.github.pcmnac.wsdl2plsql.type.def.XsdTypeDef;
 import io.github.pcmnac.wsdl2plsql.util.K;
 import io.github.pcmnac.wsdl2plsql.util.U;
-import java.util.ArrayList;
 import java.util.List;
 
 public class TypesParser {
@@ -225,65 +218,23 @@ public class TypesParser {
     return fault;
   }
 
-  private List<Element> getAllElements(ComplexType complexType) {
-    List<Element> elements = new ArrayList<Element>();
-
-    SchemaComponent schemaComponent = complexType.getModel();
-
-    if (schemaComponent instanceof ComplexContent) {
-      ComplexContent complexContent = (ComplexContent) schemaComponent;
-
-      Derivation derivation = complexContent.getDerivation();
-
-      if (derivation instanceof Extension) {
-        Extension extension = (Extension) derivation;
-        QName baseQName = extension.getBase();
-
-        ComplexType baseComplexType = null;
-        for (Types types : context.getDefs().getTypes()) {
-          for (Schema schema : types.getAllSchemas()) {
-            TypeDefinition typeDefinition = schema.getType(baseQName);
-            if (typeDefinition != null && typeDefinition instanceof ComplexType) {
-              baseComplexType = (ComplexType) typeDefinition;
-              break;
-            }
-          }
-          if (baseComplexType != null) {
-            elements.addAll(getAllElements(baseComplexType));
-            break;
-          }
-        }
-
-        SchemaComponent extensionModel = extension.getModel();
-        if (extensionModel instanceof ModelGroup) {
-          elements.addAll(((ModelGroup) extensionModel).getElements());
-        }
-      }
-    }
-    // Choice, All ou Sequence
-    else if (schemaComponent instanceof ModelGroup) {
-      ModelGroup modelGroup = (ModelGroup) schemaComponent;
-
-      elements.addAll(modelGroup.getElements());
-    }
-
-    return elements;
-  }
-
   private void dissectComplexType(ComplexType complexType) {
     // System.out.println("Complex Type: " + complexType.getName());
     RecordType recordType = new RecordType(context, complexType);
 
-    List<Element> elements = getAllElements(complexType);
-
-    for (Element element : elements) {
+    for (ContentModel.Particle particle : ContentModel.elementsOf(context, complexType)) {
+      Element element = particle.element();
       boolean isArray =
           element.getMaxOccurs().equals("unbounded")
               || Integer.parseInt(element.getMaxOccurs()) > 1;
 
       element = context.findElement(element);
 
-      Field field = new Field(context, recordType, new ElementInfo(element));
+      ElementInfo elementInfo = new ElementInfo(element);
+      if (particle.optional()) {
+        elementInfo.setOptional(true);
+      }
+      Field field = new Field(context, recordType, elementInfo);
 
       ITypeDef fieldType = null;
 

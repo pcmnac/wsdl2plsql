@@ -1,0 +1,128 @@
+package io.github.pcmnac.wsdl2plsql.parser;
+
+import com.predic8.schema.Any;
+import com.predic8.schema.Attribute;
+import com.predic8.schema.ComplexContent;
+import com.predic8.schema.ComplexType;
+import com.predic8.schema.Derivation;
+import com.predic8.schema.Element;
+import com.predic8.schema.Extension;
+import com.predic8.schema.GroupRef;
+import com.predic8.schema.ModelGroup;
+import com.predic8.schema.Schema;
+import com.predic8.schema.SchemaComponent;
+import com.predic8.schema.SimpleContent;
+import com.predic8.schema.TypeDefinition;
+import com.predic8.wsdl.Types;
+import groovy.namespace.QName;
+import io.github.pcmnac.wsdl2plsql.Context;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Flattens the content model of a complex type (sequence, choice, all, nested groups and type
+ * extension) into the list of elements that become record fields or function parameters.
+ *
+ * <p>Whatever cannot be represented (wildcards, group references, attributes, simple content,
+ * repeating groups) is reported through {@link Context#unsupported(String)}: generation fails with
+ * a message naming the construct, instead of silently producing a request that lacks it.
+ */
+final class ContentModel {
+
+  /** An element and whether the caller may leave it out. */
+  record Particle(Element element, boolean optional) {}
+
+  private ContentModel() {}
+
+  static List<Particle> elementsOf(Context context, ComplexType type) {
+    List<Particle> particles = new ArrayList<>();
+    collect(context, type, particles);
+    reportAttributes(context, type);
+    return particles;
+  }
+
+  private static void collect(Context context, ComplexType type, List<Particle> out) {
+    SchemaComponent model = type.getModel();
+    String owner = describe(type);
+
+    if (model instanceof SimpleContent) {
+      context.unsupported(owner + " has simple content (text with attributes).");
+    } else if (model instanceof ComplexContent complexContent) {
+      Derivation derivation = complexContent.getDerivation();
+      if (derivation instanceof Extension extension) {
+        ComplexType base = findBase(context, extension.getBase());
+        if (base != null) {
+          collect(context, base, out);
+        }
+        if (extension.getModel() instanceof ModelGroup group) {
+          flatten(context, group, false, owner, out);
+        } else if (extension.getModel() != null) {
+          context.unsupported(owner + " extends a type with " + extension.getModel() + ".");
+        }
+      } else if (derivation != null) {
+        context.unsupported(owner + " derives by restriction of a complex type.");
+      }
+    } else if (model instanceof ModelGroup group) {
+      flatten(context, group, false, owner, out);
+    } else if (model instanceof GroupRef) {
+      context.unsupported(owner + " is defined by an xs:group reference.");
+    }
+  }
+
+  private static void flatten(
+      Context context, ModelGroup group, boolean optional, String owner, List<Particle> out) {
+    boolean choice = "choice".equals(group.getElementName().toString());
+    for (SchemaComponent particle : group.getParticles()) {
+      if (particle instanceof Element element) {
+        boolean optionalElement =
+            optional || choice || "0".equals(String.valueOf(element.getMinOccurs()));
+        out.add(new Particle(element, optionalElement));
+      } else if (particle instanceof ModelGroup nested) {
+        if (repeats(nested)) {
+          context.unsupported(owner + " has a repeating xs:" + nested.getElementName() + " group.");
+        }
+        boolean nestedOptional =
+            optional || choice || "0".equals(String.valueOf(nested.getMinOccurs()));
+        flatten(context, nested, nestedOptional, owner, out);
+      } else if (particle instanceof Any) {
+        context.unsupported(owner + " contains an xs:any wildcard.");
+      } else if (particle instanceof GroupRef) {
+        context.unsupported(owner + " contains an xs:group reference.");
+      }
+    }
+  }
+
+  private static boolean repeats(ModelGroup group) {
+    String max = String.valueOf(group.getMaxOccurs());
+    return "unbounded".equals(max) || (!max.isEmpty() && Integer.parseInt(max) > 1);
+  }
+
+  private static void reportAttributes(Context context, ComplexType type) {
+    List<Attribute> attributes = type.getAllAttributes();
+    if (attributes != null) {
+      for (Attribute attribute : attributes) {
+        context.unsupported(
+            "attribute '" + attribute.getName() + "' of " + describe(type) + " is not supported.");
+      }
+    }
+  }
+
+  private static ComplexType findBase(Context context, QName baseQName) {
+    for (Types types : context.getDefs().getTypes()) {
+      if (types == null) {
+        continue;
+      }
+      for (Schema schema : types.getAllSchemas()) {
+        TypeDefinition definition = schema.getType(baseQName);
+        if (definition instanceof ComplexType complexType) {
+          return complexType;
+        }
+      }
+    }
+    return null;
+  }
+
+  private static String describe(ComplexType type) {
+    return "complex type '" + (type.getName() != null ? type.getName() : "(anonymous)") + "'";
+  }
+}

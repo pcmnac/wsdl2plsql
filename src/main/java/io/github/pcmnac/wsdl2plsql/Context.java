@@ -22,6 +22,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.slf4j.LoggerFactory;
 
 /**
  * @author 04343650413
@@ -53,6 +54,10 @@ public class Context {
   private Definitions defs;
 
   private String protocol;
+
+  private boolean lenient;
+
+  private final List<String> ignored = new ArrayList<>();
 
   private String soapFaultExceptionId;
 
@@ -123,6 +128,32 @@ public class Context {
 
   public String getProtocol() {
     return protocol;
+  }
+
+  /**
+   * When true, constructs the generator cannot represent are skipped with a warning, not rejected.
+   */
+  public void setLenient(boolean lenient) {
+    this.lenient = lenient;
+  }
+
+  /**
+   * Reports a schema construct that cannot be represented in PL/SQL. Generation stops with an
+   * error, unless lenient mode was asked for: then it is logged and left out of the generated code.
+   */
+  public void unsupported(String what) {
+    if (!lenient) {
+      throw new ParsingException(
+          what
+              + " Fix the WSDL, or use --lenient to generate without it (the request will lack it).");
+    }
+    ignored.add(what);
+    LoggerFactory.getLogger(Context.class).warn("Ignored, not supported: {}", what);
+  }
+
+  /** Constructs skipped in lenient mode. */
+  public List<String> getIgnored() {
+    return ignored;
   }
 
   /** The real envelope namespace of the SOAP version being generated. */

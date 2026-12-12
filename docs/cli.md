@@ -14,6 +14,7 @@ java -jar wsdl2plsql.jar -i <wsdl> -n <package> -o <dir> [options]
 | `-n`, `--package-name <name>` | Name of the generated PL/SQL package |
 | `-o`, `--output-dir <path>` | Directory for the generated files; created if missing |
 | `-s`, `--soap-version <1.1\|1.2\|auto>` | SOAP version of the generated client (see below). Default `auto` |
+| `-l`, `--lenient` | Skip, with a warning, schema constructs that cannot be generated (see [Unsupported constructs](#unsupported-constructs-l)) instead of failing |
 | `-d`, `--debug` | Generate the client with `dbms_output` debugging output: the body gets a helper (`fc_print_long_clob`) that prints long CLOBs, used for tracing |
 | `-p`, `--operations-per-package <n>` | Split the operations into several packages of at most `n` operations |
 | `-ws`, `--wsdl-services <s1,s2,...>` | Only these services |
@@ -39,6 +40,19 @@ instead of silently generating the other version. Only the ports of the chosen v
 | `Content-Type` | `text/xml` | `application/soap+xml; charset=utf-8; action="..."` |
 | Action | `SOAPAction: "..."` header | `action` parameter of the media type |
 | Fault | `faultcode`, `faultstring`, `faultactor` | `Code/Value`, `Code/SubCode`, `Reason/Text`, `Node`, `Role` |
+
+## Unsupported constructs: `-l`
+
+Some schema constructs have no PL/SQL representation yet: `xs:any` wildcards, `xs:attribute`, `xs:group` references, simple content
+(text with attributes) and repeating groups. By default the generator **stops with an error that names the construct**, because
+generating anyway would produce a request that silently lacks it:
+
+```text
+Generation failed: attribute 'id' of complex type 'T' is not supported. Fix the WSDL, or use --lenient to generate without it (the request will lack it).
+```
+
+`-l` generates anyway, logs one warning per skipped construct, and leaves it out of the request and the response mapping. Use it only
+when you know the server does not need what is skipped.
 
 ## Big WSDLs: `-p`
 

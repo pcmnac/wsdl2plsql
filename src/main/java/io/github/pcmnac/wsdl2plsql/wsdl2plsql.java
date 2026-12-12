@@ -41,7 +41,9 @@ public class wsdl2plsql implements Runnable {
   private boolean debuggingOutput;
 
   /** {@code K.Protocol} constant, or null to pick the newest version the WSDL declares. */
-  private String soapProtocol;
+  private volatile String soapProtocol;
+
+  private volatile boolean lenient;
 
   private static final Logger L = LoggerFactory.getLogger(wsdl2plsql.class);
 
@@ -60,6 +62,12 @@ public class wsdl2plsql implements Runnable {
     this.services = services;
     this.operationsPerPackage = operationsPerPackage;
     this.debuggingOutput = debuggingOutput;
+  }
+
+  /** Skip, with a warning, the schema constructs that cannot be generated instead of failing. */
+  public wsdl2plsql withLenient(boolean lenient) {
+    this.lenient = lenient;
+    return this;
   }
 
   /**
@@ -102,6 +110,7 @@ public class wsdl2plsql implements Runnable {
     context.resolveProtocol(
         soapProtocol == null ? K.Protocol.SOAP_1_2 : soapProtocol, soapProtocol != null);
     context.setDebuggingMode(debuggingOutput);
+    context.setLenient(lenient);
 
     context.setKeywordEmitter(new DefaultKeywordEmitter());
     context.setSymbolNameEmitter(new DefaultSymbolNameEmitter());
@@ -316,6 +325,13 @@ public class wsdl2plsql implements Runnable {
                 "SOAP version of the generated client. Default 'auto': 1.2 when the WSDL has a SOAP 1.2 binding, else 1.1.") //
             .create("s"));
 
+    options.addOption(
+        OptionBuilder //
+            .withLongOpt("lenient") //
+            .withDescription(
+                "Skip (with a warning) schema constructs that cannot be generated, such as xs:any or attributes, instead of failing.") //
+            .create("l"));
+
     CommandLineParser parser = new BasicParser();
     try {
       CommandLine line = parser.parse(options, args);
@@ -396,11 +412,19 @@ public class wsdl2plsql implements Runnable {
               operationsPerPackage,
               debugging);
       wsdl2plsql.withSoapVersion(soapVersion);
+      wsdl2plsql.withLenient(line.hasOption("l"));
 
       try {
         wsdl2plsql.run();
       } catch (Exception e) {
-        L.error("Generation failed", e);
+        Throwable root = e;
+        while (root.getCause() != null) {
+          root = root.getCause();
+        }
+        L.error("Generation failed: {}", root.getMessage());
+        if (debugging) {
+          L.error("Stack trace", e);
+        }
         System.exit(1);
       }
     } catch (Exception exp) {

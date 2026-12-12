@@ -27,6 +27,7 @@ Options (`-h` prints them):
 | `-n`, `--package-name <name>` | PL/SQL package name |
 | `-o`, `--output-dir <path>` | Output directory |
 | `-s`, `--soap-version <1.1\|1.2\|auto>` | SOAP version of the client. Default `auto`: 1.2 when the WSDL has a SOAP 1.2 binding, otherwise 1.1 |
+| `-l`, `--lenient` | Skip, with a warning, schema constructs that cannot be generated (`xs:any`, attributes, ...) instead of failing |
 | `-d`, `--debug` | Generate the client with `dbms_output` debugging output |
 | `-p`, `--operations-per-package <n>` | Split a big WSDL into several packages (`<name>_partNN`) to stay under PL/SQL program size limits |
 | `-ws`, `--wsdl-services <s1,s2...>` / `-wsp <path>` | Only these services (inline or from a `.properties` file, one per line) |
