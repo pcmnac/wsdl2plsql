@@ -81,6 +81,7 @@ class Handler(BaseHTTPRequestHandler):
             result = (
                 '<tns:GetContactsResponse xmlns:tns="http://contacts.example.com/"><tns:GetContactsResult>'
                 "<tns:Contact><tns:Id>7</tns:Id><tns:Name>Ana</tns:Name>"
+                '<tns:Salary currency="BRL">1234.5</tns:Salary>'
                 "<tns:Birthday>1990-05-17T00:00:00Z</tns:Birthday>"
                 '<ext:vip xmlns:ext="urn:ext" level="gold">yes</ext:vip></tns:Contact>'
                 "</tns:GetContactsResult></tns:GetContactsResponse>"
@@ -90,6 +91,9 @@ class Handler(BaseHTTPRequestHandler):
             # the xs:any content must arrive as XML, not as escaped text
             if '<ext:vip xmlns:ext="urn:ext">yes</ext:vip>' not in text:
                 return self.reply(400, "text/plain", "xs:any content missing or escaped")
+            # simple content: the text and the attribute of one element
+            if '<tns:Salary currency="BRL">1234.50</tns:Salary>' not in text:
+                return self.reply(400, "text/plain", "simple content (Salary) missing or malformed")
             if "<tns:Name>NoBirthday</tns:Name>" in text and 'xsi:nil="true"' not in text:
                 return self.reply(400, "text/plain", "a null nillable element must be sent as xsi:nil")
             result = (

@@ -69,6 +69,11 @@ final class ContentModel {
    * type when it declares any.
    */
   static void rejectAttributes(Context context, ComplexType type) {
+    if (type != null && type.getModel() instanceof SimpleContent) {
+      context.unsupported(
+          describe(type)
+              + " has simple content, which is not supported on the message element itself.");
+    }
     for (Attribute attribute : attributesOf(type)) {
       context.unsupported(
           "attribute '"
@@ -84,7 +89,8 @@ final class ContentModel {
     String owner = describe(type);
 
     if (model instanceof SimpleContent) {
-      context.unsupported(owner + " has simple content (text with attributes).");
+      // its text becomes a field of the record (see TypesParser); there are no child elements
+      return;
     } else if (model instanceof ComplexContent complexContent) {
       Derivation derivation = complexContent.getDerivation();
       if (derivation instanceof Extension extension) {
@@ -164,6 +170,18 @@ final class ContentModel {
   private static boolean repeats(ModelGroup group) {
     String max = String.valueOf(group.getMaxOccurs());
     return "unbounded".equals(max) || (!max.isEmpty() && Integer.parseInt(max) > 1);
+  }
+
+  /** The base type of a simple-content extension, or null when the type has no simple content. */
+  static QName simpleContentBase(Context context, ComplexType type) {
+    if (type == null || !(type.getModel() instanceof SimpleContent content)) {
+      return null;
+    }
+    if (content.getDerivation() instanceof Extension extension) {
+      return extension.getBase();
+    }
+    context.unsupported(describe(type) + " restricts a type with simple content.");
+    return null;
   }
 
   private static ComplexType findBase(Context context, QName baseQName) {

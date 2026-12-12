@@ -8,6 +8,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 - `xs:group` references (named groups) are expanded in place, in a type or as the whole content of a message element. The `minOccurs` of the reference itself is not exposed by the schema library, so a group is treated as present.
 - `totalDigits` and `fractionDigits` facets on numeric types become input checks.
+- Simple content (`<Price currency="USD">9.99</Price>`): the text becomes a `m_value` field next to the attribute fields. An element with attributes but no text is left out of the request.
 
 ### Changed
 - The release workflow builds the jar once and reuses it for the container image and the release, so only one job reaches Maven Central.

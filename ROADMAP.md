@@ -8,8 +8,7 @@ What is planned, in rough order. It is a statement of intent, not a promise; the
 
 ## Later
 
-- **More of the WSDL/XSD space:** `xs:any` directly in a response message, simple content (text with
-  attributes), repeating groups, date-range facets, WS-Addressing headers.
+- **More of the WSDL/XSD space:** `xs:any` directly in a response message, repeating groups, date-range facets, WS-Addressing headers.
 - **Templates:** move more of the static PL/SQL of the writers into Mustache templates, with the golden tests as the safety net.
 - **More Oracle versions in CI:** the integration job runs Oracle Database Free; add 19c if an image can be used in CI.
 - **Real-world WSDL corpus:** tests against a larger set of published WSDLs, not only the examples.

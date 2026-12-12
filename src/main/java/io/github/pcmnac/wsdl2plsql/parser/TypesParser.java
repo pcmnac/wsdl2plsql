@@ -283,6 +283,32 @@ public class TypesParser {
       recordType.getMembers().add(field);
     }
 
+    // Simple content: the element's text becomes a field (m_value) next to the attributes.
+    QName textBase = ContentModel.simpleContentBase(context, complexType);
+    if (textBase != null) {
+      ITypeDef textType = null;
+      if (U.isNativeSchemaType(textBase)) {
+        textType = new XsdTypeDef(context, textBase);
+      } else if (context.containsSimpleType(textBase)) {
+        textType = new SimpleTypeDef(context, context.getSimpleType(textBase));
+      } else {
+        context.unsupported(
+            "complex type '"
+                + complexType.getName()
+                + "' has simple content based on '"
+                + textBase
+                + "', which is not a simple type.");
+      }
+      if (textType != null) {
+        ElementInfo textInfo = new ElementInfo("value");
+        textInfo.setTextContent(true);
+        textInfo.setOptional(true);
+        Field textField = new Field(context, recordType, textInfo);
+        textField.setType(textType);
+        recordType.getMembers().add(textField);
+      }
+    }
+
     // XML attributes become fields too (named m_attr_<name>), written into the opening tag.
     for (com.predic8.schema.Attribute declared : ContentModel.attributesOf(complexType)) {
       com.predic8.schema.Attribute attribute = declared;

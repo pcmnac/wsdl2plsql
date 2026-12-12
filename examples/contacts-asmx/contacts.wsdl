@@ -38,12 +38,20 @@
           <s:element minOccurs="0" maxOccurs="unbounded" name="Contact" nillable="true" type="tns:Contact"/>
         </s:sequence>
       </s:complexType>
+      <s:complexType name="Money">
+        <s:simpleContent>
+          <s:extension base="s:decimal">
+            <s:attribute name="currency" type="s:string"/>
+          </s:extension>
+        </s:simpleContent>
+      </s:complexType>
       <s:complexType name="Contact">
         <s:sequence>
           <s:element minOccurs="1" maxOccurs="1" name="Id" type="s:int"/>
           <s:element minOccurs="0" maxOccurs="1" name="Name" type="s:string"/>
           <s:element minOccurs="0" maxOccurs="1" name="Email" type="s:string"/>
           <s:element minOccurs="0" maxOccurs="1" name="Phones" type="tns:ArrayOfString"/>
+          <s:element minOccurs="0" maxOccurs="1" name="Salary" type="tns:Money"/>
           <s:element minOccurs="1" maxOccurs="1" name="Birthday" nillable="true" type="s:dateTime"/>
           <s:any minOccurs="0" maxOccurs="1" processContents="lax"/>
         </s:sequence>
