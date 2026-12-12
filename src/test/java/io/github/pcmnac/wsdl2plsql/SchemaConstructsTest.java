@@ -128,6 +128,22 @@ class SchemaConstructsTest {
   }
 
   @Test
+  void aRequiredNillableElementWithoutAValueIsSentAsXsiNil(@TempDir Path dir) throws IOException {
+    String body =
+        generate(
+            wsdl(
+                "",
+                "<xs:sequence><xs:element name=\"a\" type=\"xs:int\" nillable=\"true\"/><xs:element name=\"b\" type=\"xs:int\"/></xs:sequence>"),
+            false,
+            dir);
+
+    assertThat(body)
+        .contains(
+            "CASE WHEN wp_a IS NULL THEN '<tns:a xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\"/>'")
+        .doesNotContain("CASE WHEN wp_b IS NULL");
+  }
+
+  @Test
   void aChoiceBecomesOptionalParametersSoOnlyTheChosenOneIsSent(@TempDir Path dir)
       throws IOException {
     String body =

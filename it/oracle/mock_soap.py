@@ -90,6 +90,8 @@ class Handler(BaseHTTPRequestHandler):
             # the xs:any content must arrive as XML, not as escaped text
             if '<ext:vip xmlns:ext="urn:ext">yes</ext:vip>' not in text:
                 return self.reply(400, "text/plain", "xs:any content missing or escaped")
+            if "<tns:Name>NoBirthday</tns:Name>" in text and 'xsi:nil="true"' not in text:
+                return self.reply(400, "text/plain", "a null nillable element must be sent as xsi:nil")
             result = (
                 '<tns:SaveContactResponse xmlns:tns="http://contacts.example.com/">'
                 "<tns:SaveContactResult>true</tns:SaveContactResult></tns:SaveContactResponse>"

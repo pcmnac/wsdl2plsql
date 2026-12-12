@@ -528,7 +528,7 @@ CREATE OR REPLACE PACKAGE BODY pk_contacts AS
                             wl_record_xml6 := wl_record_xml6 ||
 
 
-                            '<tns:Birthday>' || (TO_CHAR(wp_contact.m_birthday,'YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM')) || '</tns:Birthday>' || '';
+                            CASE WHEN wp_contact.m_birthday IS NULL THEN '<tns:Birthday xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>' ELSE '<tns:Birthday>' || (TO_CHAR(wp_contact.m_birthday,'YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM')) || '</tns:Birthday>' END || '';
 
                             IF wp_contact.m_any IS NOT NULL THEN
                                 wl_record_xml6 := wl_record_xml6 || wp_contact.m_any;
