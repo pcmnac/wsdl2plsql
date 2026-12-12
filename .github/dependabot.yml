@@ -65,6 +65,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # The image stays on the Java LTS the project builds and tests with (21); only that line's updates and digests.
+    ignore:
+      - dependency-name: 'eclipse-temurin'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: '⬆️'
     labels:
