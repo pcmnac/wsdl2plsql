@@ -83,3 +83,13 @@ SET SERVEROUTPUT ON
 ## Next
 
 [Command line options](cli.md), or how [types are mapped](concepts.md).
+
+## Docker
+
+From the first release the generator is also a container image (no JDK needed):
+
+```bash
+docker run --rm -v "$PWD":/work ghcr.io/pcmnac/wsdl2plsql -i service.wsdl -n pk_service -o out
+```
+
+The image is built from the release jar by the release workflow, runs as a non-root user and carries a provenance attestation.
