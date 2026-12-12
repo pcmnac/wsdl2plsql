@@ -78,6 +78,9 @@ BEGIN
                 dbms_output.put_line('                    m_string(' || i3 || '): ' || (dbms_xmlgen.convert(wl_result.m_contact(i2).m_phones.m_string(i3), dbms_xmlgen.entity_encode)));
 
             END LOOP;
+            dbms_output.put_line('            m_salary:');
+            dbms_output.put_line('                m_value: ' || (TRIM(TO_CHAR(wl_result.m_contact(i2).m_salary.m_value, '9999999999.99'))));
+            dbms_output.put_line('                m_attr_currency: ' || (dbms_xmlgen.convert(wl_result.m_contact(i2).m_salary.m_attr_currency, dbms_xmlgen.entity_encode)));
             dbms_output.put_line('            m_birthday: ' || (TO_CHAR(wl_result.m_contact(i2).m_birthday,'YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM')));
             dbms_output.put_line('            m_any: ' || wl_result.m_contact(i2).m_any);
 
@@ -130,6 +133,8 @@ BEGIN
             wl_contact.m_phones.m_string(i2) := 'abcdef';
 
         END LOOP;
+        wl_contact.m_salary.m_value := 1234567890;
+        wl_contact.m_salary.m_attr_currency := 'abcdef';
         wl_contact.m_birthday := TO_TIMESTAMP_TZ('2014-01-01T12:55:10.456-03:00', 'YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM');
         wl_contact.m_any := NULL;
 

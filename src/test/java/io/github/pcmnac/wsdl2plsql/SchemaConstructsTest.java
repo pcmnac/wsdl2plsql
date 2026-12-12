@@ -337,4 +337,53 @@ class SchemaConstructsTest {
                 wsdl("", "<xs:sequence><xs:group ref=\"tns:Nope\"/></xs:sequence>"), false, dir))
         .isInstanceOf(ParsingException.class);
   }
+
+  private static final String MONEY =
+      """
+      <xs:complexType name="Money"><xs:simpleContent>
+        <xs:extension base="xs:decimal"><xs:attribute name="currency" type="xs:string"/></xs:extension>
+      </xs:simpleContent></xs:complexType>
+      """;
+
+  @Test
+  void simpleContentBecomesAValueFieldWrittenAsTheElementText(@TempDir Path dir)
+      throws IOException {
+    String body =
+        generate(
+            wsdl(
+                MONEY,
+                "<xs:sequence><xs:element name=\"price\" type=\"tns:Money\"/></xs:sequence>"),
+            false,
+            dir);
+
+    assertThat(body)
+        .contains("m_value")
+        .contains("m_attr_currency")
+        .contains("wp_price.m_value")
+        .contains("'<tns:price' || CASE WHEN wp_price.m_attr_currency IS NOT NULL");
+  }
+
+  @Test
+  void simpleContentIsReadBackFromAResponse(@TempDir Path dir) throws IOException {
+    String wsdl =
+        wsdl(MONEY, "<xs:sequence><xs:element name=\"a\" type=\"xs:int\"/></xs:sequence>")
+            .replace(
+                "<xs:element name=\"OpResult\"><xs:complexType><xs:sequence><xs:element name=\"x\" type=\"xs:int\"/>",
+                "<xs:element name=\"OpResult\"><xs:complexType><xs:sequence><xs:element name=\"x\" type=\"tns:Money\"/>");
+    String body = generate(wsdl, false, dir);
+
+    assertThat(body).contains("-- extract the text of").contains("-- extract attribute currency");
+  }
+
+  @Test
+  void simpleContentOnTheMessageElementItselfIsRejected(@TempDir Path dir) {
+    String wsdl =
+        wsdl(MONEY, "<xs:sequence/>")
+            .replace(
+                "<xs:element name=\"Op\"><xs:complexType><xs:sequence/></xs:complexType></xs:element>",
+                "<xs:element name=\"Op\" type=\"tns:Money\"/>");
+    assertThatThrownBy(() -> generate(wsdl, false, dir))
+        .isInstanceOf(ParsingException.class)
+        .hasMessageContaining("simple content");
+  }
 }

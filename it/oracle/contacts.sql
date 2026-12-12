@@ -14,6 +14,11 @@ BEGIN
     IF wl_contacts.m_contact(1).m_name <> 'Ana' THEN
         raise_application_error(-20999, 'wrong name');
     END IF;
+    -- simple content: the text goes to m_value and the attribute to its own field
+    IF wl_contacts.m_contact(1).m_salary.m_value <> 1234.5
+       OR wl_contacts.m_contact(1).m_salary.m_attr_currency <> 'BRL' THEN
+        raise_application_error(-20999, 'simple content was not read');
+    END IF;
     -- the element no field claimed arrives as XML, with its namespace and attribute
     IF wl_contacts.m_contact(1).m_any IS NULL
        OR dbms_lob.instr(wl_contacts.m_contact(1).m_any, 'level="gold"') = 0
@@ -28,6 +33,8 @@ BEGIN
     wl_contact.m_id := 7;
     wl_contact.m_name := 'Ana';
     wl_contact.m_birthday := SYSTIMESTAMP;
+    wl_contact.m_salary.m_value := 1234.5;
+    wl_contact.m_salary.m_attr_currency := 'BRL';
     wl_contact.m_any := '<ext:vip xmlns:ext="urn:ext">yes</ext:vip>';
     wl_saved := pk_contacts.fc_save_contact(wl_contact, 'http://127.0.0.1:8080/contacts');
     IF NOT wl_saved THEN

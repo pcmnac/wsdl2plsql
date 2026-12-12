@@ -11,6 +11,9 @@ CREATE OR REPLACE PACKAGE pk_contacts AS
     -- {http://contacts.example.com/}ArrayOfString
     TYPE tp_rc_array_of_string;
 
+    -- {http://contacts.example.com/}Money
+    TYPE tp_rc_money;
+
     -- array of {http://contacts.example.com/}Contact
     TYPE tp_va_contact;
 
@@ -39,6 +42,8 @@ CREATE OR REPLACE PACKAGE pk_contacts AS
         m_email CLOB,
         -- {http://contacts.example.com/}Phones
         m_phones tp_rc_array_of_string,
+        -- {http://contacts.example.com/}Salary
+        m_salary tp_rc_money,
         -- {http://contacts.example.com/}Birthday
         m_birthday TIMESTAMP WITH TIME ZONE,
         -- any
@@ -55,6 +60,14 @@ CREATE OR REPLACE PACKAGE pk_contacts AS
     TYPE tp_rc_array_of_string IS RECORD (
         -- {http://contacts.example.com/}string
         m_string tp_va_string
+    );
+
+    -- {http://contacts.example.com/}Money
+    TYPE tp_rc_money IS RECORD (
+        -- text content
+        m_value NUMBER,
+        -- @currency
+        m_attr_currency CLOB
     );
 
     -- array of {http://contacts.example.com/}Contact

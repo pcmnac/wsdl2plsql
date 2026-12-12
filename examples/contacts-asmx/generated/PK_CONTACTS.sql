@@ -443,6 +443,18 @@ CREATE OR REPLACE PACKAGE BODY pk_contacts AS
                     END LOOP;
                 END;
 
+                -- extract the text of tns:Salary
+                wl_temp_node := wl_response_body.extract('/tns:GetContactsResult/tns:Contact[' || i2 || ']/tns:Salary/child::node()', wl_ns_map);
+                IF wl_temp_node IS NOT NULL THEN
+                    wl_result.m_contact(i2).m_salary.m_value := (TO_NUMBER(dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode), '9999999999.99'));
+                END IF;
+
+                -- extract attribute currency
+                wl_temp_node := wl_response_body.extract('/tns:GetContactsResult/tns:Contact[' || i2 || ']/tns:Salary/@currency', wl_ns_map);
+                IF wl_temp_node IS NOT NULL THEN
+                    wl_result.m_contact(i2).m_salary.m_attr_currency := dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode);
+                END IF;
+
                 -- extract value of tns:Birthday
                 wl_temp_node := wl_response_body.extract('/tns:GetContactsResult/tns:Contact[' || i2 || ']/tns:Birthday/child::node()', wl_ns_map);
                 IF wl_temp_node IS NOT NULL THEN
@@ -450,7 +462,7 @@ CREATE OR REPLACE PACKAGE BODY pk_contacts AS
                 END IF;
 
                 -- extract the xs:any content
-                wl_temp_node := wl_response_body.extract('/tns:GetContactsResult/tns:Contact[' || i2 || ']/*[not(local-name()="Id" or local-name()="Name" or local-name()="Email" or local-name()="Phones" or local-name()="Birthday")]', wl_ns_map);
+                wl_temp_node := wl_response_body.extract('/tns:GetContactsResult/tns:Contact[' || i2 || ']/*[not(local-name()="Id" or local-name()="Name" or local-name()="Email" or local-name()="Phones" or local-name()="Salary" or local-name()="Birthday")]', wl_ns_map);
                 IF wl_temp_node IS NOT NULL THEN
                     wl_result.m_contact(i2).m_any := wl_temp_node.getClobVal();
                 END IF;
@@ -523,6 +535,18 @@ CREATE OR REPLACE PACKAGE BODY pk_contacts AS
                                 '';
                                 IF wl_record_xml7 IS NOT NULL THEN 
                                     wl_record_xml6 := wl_record_xml6 || '<tns:Phones' || '' || '>' || wl_record_xml7 || '</tns:Phones>';
+                                END IF;
+                            END;
+                            wl_record_xml6 := wl_record_xml6 ||
+
+'';
+                            DECLARE
+                                wl_record_xml7 CLOB;
+                            BEGIN
+                                wl_record_xml7 := 
+                                (TRIM(TO_CHAR(wp_contact.m_salary.m_value, '9999999999.99'))) ||                                 '';
+                                IF wl_record_xml7 IS NOT NULL THEN 
+                                    wl_record_xml6 := wl_record_xml6 || '<tns:Salary' || CASE WHEN wp_contact.m_salary.m_attr_currency IS NOT NULL THEN ' currency="' || (dbms_xmlgen.convert(wp_contact.m_salary.m_attr_currency, dbms_xmlgen.entity_encode)) || '"' END || '>' || wl_record_xml7 || '</tns:Salary>';
                                 END IF;
                             END;
                             wl_record_xml6 := wl_record_xml6 ||

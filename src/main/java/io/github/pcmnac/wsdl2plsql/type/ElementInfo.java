@@ -14,6 +14,7 @@ public class ElementInfo {
   private boolean optional;
 
   private boolean attribute;
+  private boolean textContent;
 
   private boolean rawXml;
 
@@ -115,6 +116,15 @@ public class ElementInfo {
 
   public void setAttribute(boolean attribute) {
     this.attribute = attribute;
+  }
+
+  /** True for the text of an element with simple content (text plus attributes). */
+  public boolean isTextContent() {
+    return textContent;
+  }
+
+  public void setTextContent(boolean textContent) {
+    this.textContent = textContent;
   }
 
   public boolean isOptional() {

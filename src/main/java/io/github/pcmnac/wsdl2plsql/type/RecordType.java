@@ -30,11 +30,21 @@ public class RecordType extends Type {
   public List<Field> getElementMembers() {
     List<Field> result = new ArrayList<Field>();
     for (Field field : members) {
-      if (!field.getElement().isAttribute()) {
+      if (!field.getElement().isAttribute() && !field.getElement().isTextContent()) {
         result.add(field);
       }
     }
     return result;
+  }
+
+  /** The field holding the text of an element with simple content, or null. */
+  public Field getTextMember() {
+    for (Field field : members) {
+      if (field.getElement().isTextContent()) {
+        return field;
+      }
+    }
+    return null;
   }
 
   /** The fields that are XML attributes of the record's element. */

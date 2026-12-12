@@ -466,6 +466,9 @@ public class FunctionBodyWriter extends BaseWriter {
                   level + 1));
         }
 
+        if (recordType.getTextMember() != null) {
+          body.a(level + 1, textExpression(recordType, prefix + name));
+        }
         body.l(level + 1, "'';");
 
         // IF temp IS NOT NULL THEN
@@ -519,6 +522,9 @@ public class FunctionBodyWriter extends BaseWriter {
                   level + 1));
         }
 
+        if (recordType.getTextMember() != null) {
+          body.a(level + 1, textExpression(recordType, prefix + name));
+        }
         body.l();
         body.l(level, "'</" + toQName(element) + ">' ||");
       }
@@ -711,6 +717,38 @@ public class FunctionBodyWriter extends BaseWriter {
                 null,
                 level));
       }
+      Field text = recordType.getTextMember();
+      if (text != null) {
+        body.l();
+        body.l(level, "-- extract the text of %s", toXPathNode(element, loopVar));
+        body.l(
+            level,
+            "%s := %s.extract('%s/child::node()', %s);",
+            varTempNode.name(),
+            response.name(),
+            elementPath,
+            varNsMap.name());
+        body.l(
+            level,
+            "%s %s %s %s %s %s",
+            ke.ifKey(),
+            varTempNode.name(),
+            ke.is(),
+            ke.not(),
+            ke.nullKey(),
+            ke.then());
+        body.l(
+            level + 1,
+            "%s := %s;",
+            prefix + name + "." + text.name(),
+            U.stringToBaseType(
+                text.getType().getXsdType().getLocalPart(),
+                "dbms_xmlgen.convert("
+                    + varTempNode.name()
+                    + ".getClobVal()"
+                    + ", dbms_xmlgen.entity_decode)"));
+        body.l(level, "%s %s;", ke.end(), ke.ifKey());
+      }
       for (Field attribute : recordType.getAttributeMembers()) {
         // tempNode := response.extract('path/@name');  IF tempNode IS NOT NULL THEN field := ...
         body.l();
@@ -878,6 +916,19 @@ public class FunctionBodyWriter extends BaseWriter {
     }
 
     return body.toString();
+  }
+
+  /**
+   * The text of an element with simple content, as a concatenation term; empty when it has none.
+   */
+  private String textExpression(RecordType recordType, String recordVar) {
+    Field text = recordType == null ? null : recordType.getTextMember();
+    if (text == null) {
+      return "";
+    }
+    return U.baseTypeToString(
+            text.getType().getXsdType().getLocalPart(), recordVar + "." + text.name())
+        + " || ";
   }
 
   /**

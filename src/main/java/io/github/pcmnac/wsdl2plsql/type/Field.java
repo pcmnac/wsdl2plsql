@@ -49,6 +49,9 @@ public class Field extends DerivedSymbol {
   }
 
   public String comments() {
+    if (getElement().isTextContent()) {
+      return "text content";
+    }
     if (getElement().isAttribute()) {
       return "@" + getElement().getName();
     }

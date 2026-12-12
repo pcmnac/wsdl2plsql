@@ -7,7 +7,7 @@ description: "Frequently asked questions and the exact limitations: supported Or
 ## Limitations
 
 - **Constructs rejected with an error** (use `--lenient` to skip them): an `xs:any` directly in the response message and attributes of the message
-  element itself, simple content and repeating groups. The error names the element or type, so nothing is dropped silently.
+  element itself (including simple content) and repeating groups. The error names the element or type, so nothing is dropped silently.
 - **Not supported at all:** WS-Security (UsernameToken, signatures, encryption) and MTOM/SwA attachments. What the client offers is HTTP Basic
   authentication, extra HTTP headers (for example an API key) and TLS through an Oracle wallet; see [Security](security.md).
 - **Supported XSD types** are the ones in the [mapping table](concepts.md#type-mapping); anything else stops generation with

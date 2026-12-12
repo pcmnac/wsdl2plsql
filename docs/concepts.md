@@ -16,6 +16,8 @@ description: "How WSDL and XSD map to PL/SQL: naming, type mapping, records, VAR
 | complex type | `RECORD` named `tp_rc_<type>`, fields `m_<name>` |
 | element with `maxOccurs > 1` / `unbounded` | `VARRAY(100000)` named `tp_va_<type>` |
 | `xs:attribute` on a complex type | field `m_attr_<name>` of the record: written into the opening tag when not `NULL`, read back from responses |
+| complex type with simple content (text and attributes) | the text is field `m_value`, the attributes are `m_attr_<name>`; `<Price currency="USD">9.99</Price>` |
+| `xs:group` reference | expanded in place into the enclosing record |
 | `xs:choice` | all alternatives become optional parameters or fields; set the one you want, the others stay `NULL` and are not sent |
 | nested `xs:sequence` / `xs:choice` | flattened into the enclosing record; optional when the group is optional or sits in a choice |
 | SOAP fault | exception `err_soap_fault` plus the fault in `ex_soap_fault` |
