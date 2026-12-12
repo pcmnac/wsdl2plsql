@@ -34,3 +34,7 @@ tmp/
 .buildpath
 .loadpath
 local.properties
+
+# Documentation site
+_site/
+docs/javascripts/mermaid.min.js

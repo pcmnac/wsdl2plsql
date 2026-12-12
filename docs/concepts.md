@@ -1,0 +1,67 @@
+# Concepts
+
+## From WSDL to PL/SQL
+
+| WSDL / XSD | PL/SQL |
+|---|---|
+| operation | function `fc_<operation>` (snake_case) |
+| input part / element child | parameter `wp_<name>` |
+| endpoint | last parameter `wp_url`, default taken from the WSDL address when present |
+| output element | function return value |
+| complex type | `RECORD` named `tp_rc_<type>`, fields `m_<name>` |
+| element with `maxOccurs > 1` / `unbounded` | `VARRAY(100000)` named `tp_va_<type>` |
+| SOAP fault | exception `err_soap_fault` plus the fault in `ex_soap_fault` |
+| XML that cannot be parsed | exception `err_xml_parsing` |
+| value rejected before the call | exception `err_input_validation` |
+
+Names are converted to `snake_case` and shortened to fit Oracle's identifier length limit. The prefixes (`fc_`, `wp_`, `m_`, `tp_rc_`,
+`tp_va_`) keep generated names away from most PL/SQL reserved words, but the generator does not check for collisions, so compile the
+result and rename in the WSDL if a name clashes.
+
+## Type mapping
+
+| XSD type | PL/SQL type |
+|---|---|
+| `string`, `anyType` | `CLOB` |
+| `ID`, `NCName`, `token`, `QName`, `language`, ... | `VARCHAR2(32767)` |
+| `base64Binary` | `BLOB` |
+| `date`, `dateTime`, `time` | `TIMESTAMP WITH TIME ZONE` |
+| `decimal`, `double`, `float` | `NUMBER` |
+| `int`, `long`, `short`, `byte`, `integer` and their relatives | `INTEGER` |
+| `boolean` | `BOOLEAN` |
+| anything else | not supported: generation reports `Unsupported type` |
+
+Strings are `CLOB` so a value is never silently truncated; dates are converted with the formats `fc_to_date`, `fc_to_time` and
+`fc_to_datetime` accept (with or without time zone and fraction).
+
+### Restrictions
+
+A simple type that restricts `string` with **enumeration** facets gets an input validator: passing a value outside the list raises
+`err_input_validation` before any request is sent. Other facets (length, pattern, ranges) are not enforced in PL/SQL.
+
+## Faults and errors
+
+```mermaid
+flowchart TD
+    A[call fc_operation] --> V{enumeration valid?}
+    V -- no --> E1[err_input_validation]
+    V -- yes --> P[POST over UTL_HTTP]
+    P --> X{response parses as XML?}
+    X -- no --> E2[ORA-20001 with the HTTP status]
+    X -- yes --> F{Envelope contains a Fault?}
+    F -- yes --> E3[ex_soap_fault filled and err_soap_fault raised]
+    F -- no --> R[map Body to the return value]
+```
+
+The fault record has `m_faultcode`, `m_faultstring` and `m_faultactor`. Catch `err_soap_fault` and read
+`<package>.ex_soap_fault` to see them (the generated test script shows the pattern).
+
+## Operations, services and packages
+
+One run generates one package from all (or the selected) operations of the WSDL. A WSDL with several services contributes all
+their operations unless you filter with [`-ws`](cli.md); a long list can be split across packages with `-p`.
+
+## SOAP style
+
+Document/literal and RPC/literal bindings are supported. The generator chooses the parser by binding style, so WSDLs without a
+`<types>` section (typical for RPC) work: parts are typed directly with XSD types.

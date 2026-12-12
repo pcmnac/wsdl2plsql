@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="t d">
+  <title id="t">The generation pipeline</title>
+  <desc id="d">The WSDL is parsed, types and operations become a model, and three writers produce the specification, the body and the test script.</desc>
+  <rect width="900" height="300" rx="16" fill="#0f1b33"/>
+  <g font-family="system-ui, sans-serif" font-size="15" fill="#ffffff" text-anchor="middle">
+    <rect x="30" y="110" width="130" height="80" rx="10" fill="#22304f" stroke="#8ba6e6" stroke-width="2"/>
+    <text x="95" y="146" font-weight="700">WSDL</text><text x="95" y="168" fill="#9fb0d8" font-size="13">+ XSD imports</text>
+    <rect x="200" y="110" width="140" height="80" rx="10" fill="#22304f" stroke="#8ba6e6" stroke-width="2"/>
+    <text x="270" y="146" font-weight="700">Parse</text><text x="270" y="168" fill="#9fb0d8" font-size="13">soa-model-core</text>
+    <rect x="380" y="50" width="150" height="70" rx="10" fill="#2d4a8a" stroke="#8ba6e6" stroke-width="2"/>
+    <text x="455" y="82" font-weight="700">TypesParser</text><text x="455" y="102" fill="#c8d3ec" font-size="13">records, varrays, faults</text>
+    <rect x="380" y="180" width="150" height="70" rx="10" fill="#2d4a8a" stroke="#8ba6e6" stroke-width="2"/>
+    <text x="455" y="212" font-weight="700">OperationsParser</text><text x="455" y="232" fill="#c8d3ec" font-size="13">functions, parameters</text>
+    <rect x="570" y="110" width="110" height="80" rx="10" fill="#22304f" stroke="#8ba6e6" stroke-width="2"/>
+    <text x="625" y="146" font-weight="700">Model</text><text x="625" y="168" fill="#9fb0d8" font-size="13">in Context</text>
+    <rect x="720" y="36" width="150" height="56" rx="10" fill="#2d4a8a" stroke="#8ba6e6" stroke-width="2"/>
+    <text x="795" y="60" font-weight="700">SpecWriter</text><text x="795" y="79" fill="#c8d3ec" font-size="13">PK_X_spc.sql</text>
+    <rect x="720" y="122" width="150" height="56" rx="10" fill="#2d4a8a" stroke="#8ba6e6" stroke-width="2"/>
+    <text x="795" y="146" font-weight="700">FunctionBodyWriter</text><text x="795" y="165" fill="#c8d3ec" font-size="13">PK_X.sql</text>
+    <rect x="720" y="208" width="150" height="56" rx="10" fill="#2d4a8a" stroke="#8ba6e6" stroke-width="2"/>
+    <text x="795" y="232" font-weight="700">TestsWriter</text><text x="795" y="251" fill="#c8d3ec" font-size="13">PK_X_test.sql</text>
+  </g>
+  <g stroke="#8ba6e6" stroke-width="2" fill="none">
+    <path d="M162 150 H198"/><path d="M340 140 L378 95"/><path d="M340 160 L378 205"/>
+    <path d="M532 85 L568 130"/><path d="M532 215 L568 170"/>
+    <path d="M682 140 L718 70"/><path d="M682 150 H718"/><path d="M682 160 L718 230"/>
+  </g>
+</svg>
