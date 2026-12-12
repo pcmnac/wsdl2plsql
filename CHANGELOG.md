@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-12
+
+First release.
+
 ### Added
 - SOAP 1.2 support, chosen from the WSDL bindings or with `-s 1.1|1.2|auto`.
 - `xs:choice`, nested groups, attributes and multi-element responses in the generated records.
@@ -28,3 +32,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 - Several generated-code errors found by compiling and running the output on Oracle Free (see the git history).
+
+[Unreleased]: https://github.com/pcmnac/wsdl2plsql/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/pcmnac/wsdl2plsql/releases/tag/v0.1.0
