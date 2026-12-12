@@ -4,6 +4,7 @@ import com.predic8.schema.ComplexType;
 import groovy.namespace.QName;
 import io.github.pcmnac.wsdl2plsql.Context;
 import io.github.pcmnac.wsdl2plsql.emitter.IKeywordEmitter;
+import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
 import io.github.pcmnac.wsdl2plsql.type.def.XsdTypeDef;
 import io.github.pcmnac.wsdl2plsql.util.K;
 import io.github.pcmnac.wsdl2plsql.util.SB;
@@ -55,6 +56,9 @@ public class RecordType extends Type {
   public String getId() {
     String namespace =
         complexType.getSchema() != null ? complexType.getSchema().getTargetNamespace() : "";
+    if (complexType.getName() == null) {
+      throw new ParsingException("A complex type of the WSDL has no name.");
+    }
     return new QName(namespace, complexType.getName()).toString();
   }
 

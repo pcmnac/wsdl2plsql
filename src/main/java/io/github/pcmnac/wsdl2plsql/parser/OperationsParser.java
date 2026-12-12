@@ -10,6 +10,7 @@ import com.predic8.wsdl.Port;
 import com.predic8.wsdl.PortType;
 import com.predic8.wsdl.Service;
 import io.github.pcmnac.wsdl2plsql.Context;
+import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
 import java.util.Arrays;
 
 public class OperationsParser {
@@ -26,6 +27,9 @@ public class OperationsParser {
           || Arrays.asList(context.getServices()).contains(service.getName())) {
         for (Port port : service.getPorts()) {
           Binding binding = port.getBinding();
+          if (binding == null) {
+            throw new ParsingException("Port '" + port.getName() + "' refers to no binding.");
+          }
 
           Object protocol = binding.getProtocol();
 
@@ -36,9 +40,21 @@ public class OperationsParser {
 
             String defaultStyle = (String) soapBinding.getStyle();
             PortType portType = binding.getPortType();
+            if (portType == null) {
+              throw new ParsingException(
+                  "Binding '" + binding.getName() + "' refers to no port type.");
+            }
 
             for (Operation operation : portType.getOperations()) {
               BindingOperation bindingOperation = binding.getOperation(operation.getName());
+              if (bindingOperation == null || bindingOperation.getOperation() == null) {
+                throw new ParsingException(
+                    "Operation '"
+                        + operation.getName()
+                        + "' has no SOAP binding in '"
+                        + binding.getName()
+                        + "'.");
+              }
 
               ExtensibilityOperation extensibilityOperation = bindingOperation.getOperation();
 

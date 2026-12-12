@@ -1,6 +1,7 @@
 package io.github.pcmnac.wsdl2plsql.type;
 
 import com.predic8.schema.Element;
+import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
 
 /**
  * @author 04343650413
@@ -19,6 +20,9 @@ public class ElementInfo {
   }
 
   public ElementInfo(String name, String namespace) {
+    if (name == null) {
+      throw new ParsingException("An element or attribute of the WSDL has no name.");
+    }
     this.name = name;
     this.namespace = namespace;
   }

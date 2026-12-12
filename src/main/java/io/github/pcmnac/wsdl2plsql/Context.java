@@ -364,6 +364,9 @@ public class Context {
     Set<String> found = new LinkedHashSet<>();
     for (Service service : getDefs().getServices()) {
       for (Port port : service.getPorts()) {
+        if (port.getBinding() == null) {
+          throw new ParsingException("Port '" + port.getName() + "' refers to no binding.");
+        }
         Object protocol = port.getBinding().getProtocol();
         if (protocol != null) {
           found.add(protocol.toString());
