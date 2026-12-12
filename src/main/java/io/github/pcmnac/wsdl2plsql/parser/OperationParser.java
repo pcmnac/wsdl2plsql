@@ -208,6 +208,7 @@ public abstract class OperationParser {
     }
     ComplexType complexType = getComplexType(context.findElement(part.getElement()));
     if (complexType != null && ContentModel.elementsOf(context, complexType).size() > 1) {
+      ContentModel.rejectAttributes(context, complexType);
       return complexType;
     }
     return null;
@@ -230,6 +231,7 @@ public abstract class OperationParser {
     } else if (part.getElement() != null) {
       Element resultElement = context.findElement(part.getElement());
       ComplexType complexType = getComplexType(resultElement);
+      ContentModel.rejectAttributes(context, complexType);
 
       SchemaComponent schemaComponent = complexType.getModel();
 

@@ -11,6 +11,7 @@
 | response with several child elements | function returns one record (`tp_rc_<response>`) with a field for each element |
 | complex type | `RECORD` named `tp_rc_<type>`, fields `m_<name>` |
 | element with `maxOccurs > 1` / `unbounded` | `VARRAY(100000)` named `tp_va_<type>` |
+| `xs:attribute` on a complex type | field `m_attr_<name>` of the record: written into the opening tag when not `NULL`, read back from responses |
 | `xs:choice` | all alternatives become optional parameters or fields; set the one you want, the others stay `NULL` and are not sent |
 | nested `xs:sequence` / `xs:choice` | flattened into the enclosing record; optional when the group is optional or sits in a choice |
 | SOAP fault | exception `err_soap_fault` plus the fault in `ex_soap_fault` |

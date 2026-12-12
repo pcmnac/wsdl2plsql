@@ -43,12 +43,12 @@ instead of silently generating the other version. Only the ports of the chosen v
 
 ## Unsupported constructs: `-l`
 
-Some schema constructs have no PL/SQL representation yet: `xs:any` wildcards, `xs:attribute`, `xs:group` references, simple content
+Some schema constructs have no PL/SQL representation yet: `xs:any` wildcards, attribute references, `xs:group` references, simple content
 (text with attributes) and repeating groups. By default the generator **stops with an error that names the construct**, because
 generating anyway would produce a request that silently lacks it:
 
 ```text
-Generation failed: attribute 'id' of complex type 'T' is not supported. Fix the WSDL, or use --lenient to generate without it (the request will lack it).
+Generation failed: complex type (anonymous) contains an xs:any wildcard. Fix the WSDL, or use --lenient to generate without it (the request will lack it).
 ```
 
 `-l` generates anyway, logs one warning per skipped construct, and leaves it out of the request and the response mapping. Use it only

@@ -25,6 +25,7 @@ import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.io.Writer;
 import java.util.HashMap;
+import java.util.List;
 
 public class FunctionBodyWriter extends BaseWriter {
   public FunctionBodyWriter(Context context) {
@@ -382,7 +383,7 @@ public class FunctionBodyWriter extends BaseWriter {
       // The record is the response element itself: each field is read from a child of the body.
       RecordType responseRecord =
           (RecordType) getContext().getCustomType(function.getReturnType().getId());
-      for (Field field : responseRecord.getMembers()) {
+      for (Field field : responseRecord.getElementMembers()) {
         body.l(
             generateResultExtractString(
                 varResponseBody,
@@ -444,7 +445,7 @@ public class FunctionBodyWriter extends BaseWriter {
 
         body.l(level + 1, "%s := ", recordXml.name());
 
-        for (Field field : recordType.getMembers()) {
+        for (Field field : recordType.getElementMembers()) {
           String fieldName = field.name();
           body.a(
               generateParameterRequestString(
@@ -471,10 +472,11 @@ public class FunctionBodyWriter extends BaseWriter {
 
         body.l(
             level + 2,
-            "%s := %s || '<%s>' || %s || '</%s>';",
+            "%s := %s || '<%s' || %s || '>' || %s || '</%s>';",
             request.name(),
             request.name(),
             toQName(element),
+            attributesExpression(recordType, prefix + name),
             recordXml.name(),
             toQName(element));
 
@@ -488,9 +490,15 @@ public class FunctionBodyWriter extends BaseWriter {
         body.l(level, "%s := %s ||\n", request.name(), request.name());
       } else {
         body.l();
-        body.a(level, "'<" + toQName(element) + ">' || ");
+        body.a(
+            level,
+            "'<"
+                + toQName(element)
+                + "' || "
+                + attributesExpression(recordType, prefix + name)
+                + " || '>' || ");
 
-        for (Field field : recordType.getMembers()) {
+        for (Field field : recordType.getElementMembers()) {
           String fieldName = field.name();
           body.a(
               generateParameterRequestString(
@@ -676,7 +684,8 @@ public class FunctionBodyWriter extends BaseWriter {
 
     if (type instanceof ComplexTypeDef) {
       RecordType recordType = (RecordType) getContext().getCustomType(type.getId());
-      for (Field field : recordType.getMembers()) {
+      String elementPath = pathPrefix + "/" + toXPathNode(element, loopVar);
+      for (Field field : recordType.getElementMembers()) {
         String fieldName = field.name();
         body.a(
             generateResultExtractString(
@@ -686,10 +695,43 @@ public class FunctionBodyWriter extends BaseWriter {
                 prefix + name + ".",
                 field.getType(),
                 fieldName,
-                pathPrefix + "/" + toXPathNode(element, loopVar),
+                elementPath,
                 field.getElement(),
                 null,
                 level));
+      }
+      for (Field attribute : recordType.getAttributeMembers()) {
+        // tempNode := response.extract('path/@name');  IF tempNode IS NOT NULL THEN field := ...
+        body.l();
+        body.l(level, "-- extract attribute %s", attribute.getElement().getName());
+        body.l(
+            level,
+            "%s := %s.extract('%s/@%s', %s);",
+            varTempNode.name(),
+            response.name(),
+            elementPath,
+            attribute.getElement().getName(),
+            varNsMap.name());
+        body.l(
+            level,
+            "%s %s %s %s %s %s",
+            ke.ifKey(),
+            varTempNode.name(),
+            ke.is(),
+            ke.not(),
+            ke.nullKey(),
+            ke.then());
+        body.l(
+            level + 1,
+            "%s := %s;",
+            prefix + name + "." + attribute.name(),
+            U.stringToBaseType(
+                attribute.getType().getXsdType().getLocalPart(),
+                "dbms_xmlgen.convert("
+                    + varTempNode.name()
+                    + ".getClobVal()"
+                    + ", dbms_xmlgen.entity_decode)"));
+        body.l(level, "%s %s;", ke.end(), ke.ifKey());
       }
     } else if (type instanceof ArrayTypeDef) {
       VarrayType varrayType = (VarrayType) getContext().getCustomType(type.getId());
@@ -795,6 +837,33 @@ public class FunctionBodyWriter extends BaseWriter {
     }
 
     return body.toString();
+  }
+
+  /**
+   * PL/SQL expression that yields the attributes of a record's element, each one only when its
+   * field is not null: {@code CASE WHEN x IS NOT NULL THEN ' id="' || value || '"' END}.
+   */
+  private String attributesExpression(RecordType recordType, String recordVar) {
+    List<Field> attributes = recordType.getAttributeMembers();
+    if (attributes.isEmpty()) {
+      return "''";
+    }
+    StringBuilder expression = new StringBuilder();
+    for (Field attribute : attributes) {
+      String variable = recordVar + "." + attribute.name();
+      if (expression.length() > 0) {
+        expression.append(" || ");
+      }
+      expression
+          .append("CASE WHEN ")
+          .append(variable)
+          .append(" IS NOT NULL THEN ' ")
+          .append(attribute.getElement().getName())
+          .append("=\"' || ")
+          .append(U.baseTypeToString(attribute.getType().getXsdType().getLocalPart(), variable))
+          .append(" || '\"' END");
+    }
+    return expression.toString();
   }
 
   private String toXPathNode(ElementInfo element, String loopVar) {
