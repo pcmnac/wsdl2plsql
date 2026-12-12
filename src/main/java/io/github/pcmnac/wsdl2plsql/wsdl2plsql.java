@@ -332,9 +332,21 @@ public class wsdl2plsql implements Runnable {
                 "Skip (with a warning) schema constructs that cannot be generated, such as xs:any or attributes, instead of failing.") //
             .create("l"));
 
+    options.addOption(
+        OptionBuilder //
+            .withLongOpt("version") //
+            .withDescription("Print the version and exit.") //
+            .create("v"));
+
     CommandLineParser parser = new BasicParser();
     try {
       CommandLine line = parser.parse(options, args);
+
+      if (line.hasOption('v')) {
+        String v = wsdl2plsql.class.getPackage().getImplementationVersion();
+        System.out.println("wsdl2plsql " + (v == null ? "(development build)" : v));
+        return;
+      }
 
       if (line.hasOption('h')) {
         // automatically generate the help statement
