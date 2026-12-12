@@ -61,7 +61,7 @@ Each package declares a few procedures that configure the HTTP client for the se
 
 | Procedure | Effect |
 |---|---|
-| `pr_set_timeout(seconds)` | How long to wait for the server (default 60). A timeout raises `ORA-29276` |
+| `pr_set_timeout(seconds)` | How long to wait for the server (default 60). A timeout raises `ORA-29273` (HTTP request failed) |
 | `pr_set_basic_auth(user, password)` | HTTP Basic authentication for the following calls |
 | `pr_set_wallet(path, password)` | Oracle wallet for `https://` (`UTL_HTTP.SET_WALLET`) |
 | `pr_set_header(name, value)` | An extra header on every call, such as an API key |

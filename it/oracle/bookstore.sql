@@ -78,7 +78,8 @@ BEGIN
         raise_application_error(-20999, 'expected a timeout');
     EXCEPTION
         WHEN OTHERS THEN
-            IF SQLCODE <> -29276 THEN
+            -- UTL_HTTP reports ORA-29273 (HTTP request failed); the timeout is the cause underneath
+            IF SQLCODE <> -29273 THEN
                 raise_application_error(-20999, 'wrong error for the timeout: ' || SQLERRM);
             END IF;
     END;
