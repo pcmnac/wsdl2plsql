@@ -448,6 +448,12 @@ CREATE OR REPLACE PACKAGE BODY pk_contacts AS
                 IF wl_temp_node IS NOT NULL THEN
                     wl_result.m_contact(i2).m_birthday := (fc_to_datetime(dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode)));
                 END IF;
+
+                -- extract the xs:any content
+                wl_temp_node := wl_response_body.extract('/tns:GetContactsResult/tns:Contact[' || i2 || ']/*[not(local-name()="Id" or local-name()="Name" or local-name()="Email" or local-name()="Phones" or local-name()="Birthday")]', wl_ns_map);
+                IF wl_temp_node IS NOT NULL THEN
+                    wl_result.m_contact(i2).m_any := wl_temp_node.getClobVal();
+                END IF;
                 i2 := i2 + 1;
             END LOOP;
         END;
@@ -522,7 +528,12 @@ CREATE OR REPLACE PACKAGE BODY pk_contacts AS
                             wl_record_xml6 := wl_record_xml6 ||
 
 
-                            '<tns:Birthday>' || (TO_CHAR(wp_contact.m_birthday,'YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM')) || '</tns:Birthday>' ||                             '';
+                            '<tns:Birthday>' || (TO_CHAR(wp_contact.m_birthday,'YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM')) || '</tns:Birthday>' || '';
+
+                            IF wp_contact.m_any IS NOT NULL THEN
+                                wl_record_xml6 := wl_record_xml6 || wp_contact.m_any;
+                            END IF;
+                            wl_record_xml6 := wl_record_xml6 ||                             '';
                             IF wl_record_xml6 IS NOT NULL THEN 
                                 wl_request := wl_request || '<tns:contact' || '' || '>' || wl_record_xml6 || '</tns:contact>';
                             END IF;

@@ -378,7 +378,7 @@ public class TestsWriter extends BaseWriter {
       "token"
     };
 
-    String[] longStringTypes = {"base64Binary"};
+    String[] longStringTypes = {"base64Binary", "anyType"};
 
     String[] dateTypes = {"date"};
     String[] timeTypes = {"time"};

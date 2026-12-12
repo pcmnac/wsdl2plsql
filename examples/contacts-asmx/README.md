@@ -5,6 +5,7 @@ A WSDL shaped like the ones ASP.NET (ASMX) and WCF publish, the most common kind
 - an operation with an **empty request element** (`Ping`),
 - `minOccurs="0"` strings and an `ArrayOfString` / `ArrayOfContact` wrapper (generated as `VARRAY`s),
 - a `dateTime` and a `boolean`,
+- an **`xs:any`** wildcard at the end of `Contact`: it becomes `m_any`, a `CLOB` of raw XML (inserted as it is in a request; in a response it receives the child elements no other field claimed),
 - **both** a SOAP 1.1 and a SOAP 1.2 binding for the same port type: the tool picks 1.2 (use `-s 1.1` for the other).
 
 ```bash

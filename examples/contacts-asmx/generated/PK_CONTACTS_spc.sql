@@ -40,7 +40,9 @@ CREATE OR REPLACE PACKAGE pk_contacts AS
         -- {http://contacts.example.com/}Phones
         m_phones tp_rc_array_of_string,
         -- {http://contacts.example.com/}Birthday
-        m_birthday TIMESTAMP WITH TIME ZONE
+        m_birthday TIMESTAMP WITH TIME ZONE,
+        -- any
+        m_any CLOB
     );
 
     -- {http://contacts.example.com/}ArrayOfContact
