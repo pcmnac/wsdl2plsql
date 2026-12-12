@@ -1,6 +1,6 @@
 name: Release
 
-# Runs when a version tag is pushed (v1.2.3). Builds the jar from that tag, adds a SHA-256 checksum, an SBOM
+# Runs when a version tag is pushed (v1.2.3). Builds the jar once from that tag, reuses it for the container image, adds a SHA-256 checksum, an SBOM
 # and a build-provenance attestation, and creates a DRAFT release for a maintainer to review and publish.
 on:
   push:
@@ -10,8 +10,31 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    # The only job that talks to Maven Central: the jar is built once and the other jobs reuse it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Set the version from the tag and build
+        run: |
+          ./mvnw -B -ntp versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
+          ./mvnw -B -ntp verify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jar
+          path: target/wsdl2plsql.jar
+          if-no-files-found: error
+          retention-days: 1
+
   image:
     # Container image on GHCR, built from the jar of the tag, with a provenance attestation.
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -21,15 +44,10 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          distribution: temurin
-          java-version: 21
-          cache: maven
-      - name: Build the jar
-        run: |
-          ./mvnw -B -ntp versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
-          ./mvnw -B -ntp verify
+          name: jar
+          path: target
       - name: Build and push the image
         id: push
         env:
@@ -50,6 +68,7 @@ jobs:
           push-to-registry: true
 
   release:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -58,15 +77,10 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          distribution: temurin
-          java-version: 21
-          cache: maven
-      - name: Set the version from the tag and build
-        run: |
-          ./mvnw -B -ntp versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
-          ./mvnw -B -ntp verify
+          name: jar
+          path: target
       - name: Checksum
         run: |
           cp target/wsdl2plsql.jar "wsdl2plsql-${GITHUB_REF_NAME#v}.jar"
