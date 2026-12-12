@@ -65,7 +65,7 @@ SQL
 sqlapp() { docker exec -i "$NAME" sqlplus -s -L "$APP/$APP_PW@//localhost:1521/$PDB" "$@"; }
 
 echo "== compiling the generated packages"
-for dir in calculator calculator-soap12 bookstore weather-rpc; do
+for dir in calculator calculator-soap12 bookstore weather-rpc contacts-asmx; do
   for f in examples/$dir/generated/*_spc.sql; do
     echo "   $f"; sqlapp "@/work/$f"
     echo "   ${f%_spc.sql}.sql"; sqlapp "@/work/${f%_spc.sql}.sql"

@@ -26,6 +26,22 @@ jobs:
       # enforcer rules, compile, tests, jar, Spotless check and SpotBugs. The wrapper verifies the
       # Maven distribution and its own jar against the checksums in .mvn/wrapper/maven-wrapper.properties.
       - run: ./mvnw -B -ntp verify
+      - name: Coverage in the job summary
+        if: always()
+        run: |
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import csv, os
+          path = "target/site/jacoco/jacoco.csv"
+          if os.path.exists(path):
+              rows = list(csv.DictReader(open(path)))
+              def pct(c):
+                  covered = sum(int(r[c + "_COVERED"]) for r in rows)
+                  total = covered + sum(int(r[c + "_MISSED"]) for r in rows)
+                  return 100 * covered / total if total else 0
+              print("### Test coverage\n")
+              print("| lines | branches |\n|---|---|")
+              print("| %.1f%% | %.1f%% |" % (pct("LINE"), pct("BRANCH")))
+          PY
 
   dependency-review:
     if: github.event_name == 'pull_request'

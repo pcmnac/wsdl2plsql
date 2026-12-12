@@ -8,6 +8,7 @@ committed under `generated/`. A test regenerates them on every build, so the out
 | [calculator](https://github.com/pcmnac/wsdl2plsql/tree/main/examples/calculator) | document/literal | One operation, two integers in, one number out |
 | [calculator-soap12](https://github.com/pcmnac/wsdl2plsql/tree/main/examples/calculator-soap12) | document/literal, SOAP 1.2 | The calculator with a `soap12` binding: 2003 envelope, `application/soap+xml`, 1.2 fault |
 | [bookstore](https://github.com/pcmnac/wsdl2plsql/tree/main/examples/bookstore) | document/literal | Records, `VARRAY`s, dates, booleans, binary data, three operations |
+| [contacts-asmx](https://github.com/pcmnac/wsdl2plsql/tree/main/examples/contacts-asmx) | document/literal, SOAP 1.1 + 1.2 | The shape ASP.NET/WCF services publish: empty request element, `ArrayOf…` wrappers, both bindings |
 | [weather-rpc](https://github.com/pcmnac/wsdl2plsql/tree/main/examples/weather-rpc) | RPC/literal | No `<types>` section: parts typed directly with XSD types |
 
 ```bash
