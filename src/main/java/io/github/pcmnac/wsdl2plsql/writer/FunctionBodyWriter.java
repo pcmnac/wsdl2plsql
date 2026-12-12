@@ -733,14 +733,14 @@ public class FunctionBodyWriter extends BaseWriter {
       for (Field attribute : recordType.getAttributeMembers()) {
         // tempNode := response.extract('path/@name');  IF tempNode IS NOT NULL THEN field := ...
         body.l();
-        body.l(level, "-- extract attribute %s", attribute.getElement().getName());
+        body.l(level, "-- extract attribute %s", attribute.getElement().getXmlName());
         body.l(
             level,
             "%s := %s.extract('%s/@%s', %s);",
             varTempNode.name(),
             response.name(),
             elementPath,
-            attribute.getElement().getName(),
+            attribute.getElement().getXmlName(),
             varNsMap.name());
         body.l(
             level,
@@ -921,7 +921,7 @@ public class FunctionBodyWriter extends BaseWriter {
           .append("CASE WHEN ")
           .append(variable)
           .append(" IS NOT NULL THEN ' ")
-          .append(attribute.getElement().getName())
+          .append(attribute.getElement().getXmlName())
           .append("=\"' || ")
           .append(U.baseTypeToString(attribute.getType().getXsdType().getLocalPart(), variable))
           .append(" || '\"' END");

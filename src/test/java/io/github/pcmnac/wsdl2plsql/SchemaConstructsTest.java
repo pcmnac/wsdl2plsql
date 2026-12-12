@@ -105,6 +105,29 @@ class SchemaConstructsTest {
   }
 
   @Test
+  void anInlineAttributeTypeAndAttributeReferencesAreSupported(@TempDir Path dir)
+      throws IOException {
+    String body =
+        generate(
+            wsdl(
+                "<xs:attribute name=\"flag\" type=\"xs:boolean\"/>"
+                    + "<xs:complexType name=\"Item\"><xs:sequence><xs:element name=\"v\" type=\"xs:int\"/></xs:sequence>"
+                    + "<xs:attribute name=\"kind\"><xs:simpleType><xs:restriction base=\"xs:string\">"
+                    + "<xs:enumeration value=\"a\"/><xs:enumeration value=\"b\"/></xs:restriction></xs:simpleType></xs:attribute>"
+                    + "<xs:attribute ref=\"xml:lang\"/><xs:attribute ref=\"tns:flag\"/></xs:complexType>",
+                "<xs:sequence><xs:element name=\"item\" type=\"tns:Item\"/></xs:sequence>"),
+            false,
+            dir);
+
+    assertThat(body)
+        .contains("m_attr_kind")
+        .contains("m_attr_lang")
+        .contains("m_attr_flag")
+        .contains(" xml:lang=")
+        .contains(" tns:flag=");
+  }
+
+  @Test
   void aChoiceBecomesOptionalParametersSoOnlyTheChosenOneIsSent(@TempDir Path dir)
       throws IOException {
     String body =

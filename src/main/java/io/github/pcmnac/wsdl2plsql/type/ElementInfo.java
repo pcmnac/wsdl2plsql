@@ -17,6 +17,8 @@ public class ElementInfo {
 
   private boolean rawXml;
 
+  private String xmlName;
+
   private java.util.List<String> rawSiblings = java.util.List.of();
 
   public ElementInfo(String name) {
@@ -61,6 +63,15 @@ public class ElementInfo {
       this.rawXml = true;
       this.rawSiblings = raw.getSiblings();
     }
+  }
+
+  /** The name as written in the XML (with its prefix for a namespace-qualified attribute). */
+  public String getXmlName() {
+    return xmlName != null ? xmlName : name;
+  }
+
+  public void setXmlName(String xmlName) {
+    this.xmlName = xmlName;
   }
 
   /** True for an {@code xs:any} wildcard, carried as raw XML in a CLOB. */
