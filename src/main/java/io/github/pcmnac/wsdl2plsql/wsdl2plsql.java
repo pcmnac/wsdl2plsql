@@ -93,6 +93,16 @@ public class wsdl2plsql implements Runnable {
 
   @Override
   public void run() {
+    try {
+      generate();
+    } catch (ParsingException e) {
+      throw e;
+    } catch (RuntimeException e) {
+      throw failure(e);
+    }
+  }
+
+  private void generate() {
     WSDLParser parser = new WSDLParser();
 
     File destination = new File(destDir);
@@ -101,7 +111,17 @@ public class wsdl2plsql implements Runnable {
     }
 
     L.info("Parsing WSDL from " + wsdlUrl);
-    Definitions defs = parser.parse(wsdlUrl);
+    Definitions defs;
+    try {
+      defs = parser.parse(wsdlUrl);
+    } catch (RuntimeException e) {
+      Throwable root = e;
+      while (root.getCause() != null) {
+        root = root.getCause();
+      }
+      throw new ParsingException(
+          "The WSDL could not be read (" + wsdlUrl + "): " + root.getMessage(), e);
+    }
 
     Context context = new Context(defs);
 
@@ -236,11 +256,11 @@ public class wsdl2plsql implements Runnable {
    */
   private static RuntimeException failure(Exception e) {
     Throwable root = e;
-    while (root.getCause() != null) {
-      root = root.getCause();
-    }
-    if (root instanceof ParsingException parsing) {
-      return parsing;
+    for (Throwable t = e; t != null; t = t.getCause()) {
+      if (t instanceof ParsingException parsing) {
+        return parsing;
+      }
+      root = t;
     }
     if (root.getClass().getName().startsWith("com.predic8.soamodel.")) {
       return new ParsingException("The WSDL is not consistent: " + root.getMessage());

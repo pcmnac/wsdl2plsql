@@ -5,6 +5,7 @@ import com.github.mustachejava.Mustache;
 import com.github.mustachejava.MustacheFactory;
 import io.github.pcmnac.wsdl2plsql.Context;
 import io.github.pcmnac.wsdl2plsql.emitter.IKeywordEmitter;
+import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
 import io.github.pcmnac.wsdl2plsql.type.ElementInfo;
 import io.github.pcmnac.wsdl2plsql.type.Exception;
 import io.github.pcmnac.wsdl2plsql.type.Field;
@@ -858,6 +859,9 @@ public class FunctionBodyWriter extends BaseWriter {
    * field is not null: {@code CASE WHEN x IS NOT NULL THEN ' id="' || value || '"' END}.
    */
   private String attributesExpression(RecordType recordType, String recordVar) {
+    if (recordType == null) {
+      throw new ParsingException("An element refers to a complex type the WSDL does not define.");
+    }
     List<Field> attributes = recordType.getAttributeMembers();
     if (attributes.isEmpty()) {
       return "''";

@@ -79,12 +79,12 @@ public class DocumentStyleOperationParser extends OperationParser {
 
         function.getParameters().addAll(extractParameters(inputComplexType, function));
       } else {
-        throw new RuntimeException(
+        throw new ParsingException(
             "document style message part must define \"element\" attribute!");
       }
 
     } else {
-      throw new RuntimeException("Body must have a single <part> element!");
+      throw new ParsingException("Body must have a single <part> element!");
     }
 
     return function;

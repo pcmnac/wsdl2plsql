@@ -65,6 +65,9 @@ public class SimpleTypeDef extends XsdTypeDef {
 
     InValidator inValidator = null;
     for (Facet facet : baseRestriction.getFacets()) {
+      if (facet.getValue() == null) {
+        throw new ParsingException("A facet of simple type has no value.");
+      }
       if (baseRestriction instanceof StringRestriction && facet instanceof EnumerationFacet) {
         if (inValidator == null) {
           inValidator = new InValidator(getContext());

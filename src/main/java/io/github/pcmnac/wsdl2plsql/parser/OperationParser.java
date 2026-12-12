@@ -152,7 +152,7 @@ public abstract class OperationParser {
           }
         }
       } else {
-        throw new RuntimeException("Output Body message must have at most one part!");
+        throw new ParsingException("Output Body message must have at most one part!");
       }
     } else {
       L.debug("Function without output: {}", function.getElement().getName());
@@ -248,9 +248,7 @@ public abstract class OperationParser {
       ComplexType complexType = getComplexType(resultElement);
       if (complexType == null) {
         throw new ParsingException(
-            "The response element '"
-                + part.getElement().getLocalPart()
-                + "' must have a complex type.");
+            "The response element '" + resultElement.getName() + "' must have a complex type.");
       }
       ContentModel.rejectAttributes(context, complexType);
 
@@ -315,7 +313,7 @@ public abstract class OperationParser {
     }
 
     if (param == null) {
-      throw new RuntimeException("Part doesn't have neither type nor element attributes");
+      throw new ParsingException("Part doesn't have neither type nor element attributes");
     }
 
     return param;

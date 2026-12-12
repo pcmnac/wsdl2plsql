@@ -32,6 +32,10 @@ public class OperationsParser {
           }
 
           Object protocol = binding.getProtocol();
+          if (protocol == null) {
+            throw new ParsingException(
+                "Binding '" + binding.getName() + "' is not a SOAP binding.");
+          }
 
           AbstractBinding abstractBinding = binding.getBinding();
 

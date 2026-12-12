@@ -61,10 +61,12 @@ class MutationRobustnessTest {
               .run();
         } catch (RuntimeException | StackOverflowError e) {
           Throwable root = e;
-          while (root.getCause() != null) {
-            root = root.getCause();
+          boolean refused = false;
+          for (Throwable t = e; t != null; t = t.getCause()) {
+            refused |= t instanceof ParsingException;
+            root = t;
           }
-          if (root instanceof ParsingException) {
+          if (refused) {
             continue; // refused with a reason: fine
           }
           StackTraceElement at = root.getStackTrace().length > 0 ? root.getStackTrace()[0] : null;

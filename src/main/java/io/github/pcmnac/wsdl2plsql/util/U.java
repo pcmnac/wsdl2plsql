@@ -5,6 +5,7 @@ import com.predic8.wsdl.Definitions;
 import groovy.namespace.QName;
 import io.github.pcmnac.wsdl2plsql.Context;
 import io.github.pcmnac.wsdl2plsql.emitter.IKeywordEmitter;
+import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -137,7 +138,7 @@ public class U {
     } else if ("anyType".equals(xsdType)) {
       plType = ke.clob();
     } else {
-      throw new RuntimeException("Unsupported type: " + xsdType);
+      throw new ParsingException("Unsupported type: " + xsdType);
     }
 
     return plType;
