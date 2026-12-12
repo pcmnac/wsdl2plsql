@@ -44,3 +44,17 @@ updates:
       prefix: '⬆️'
     labels:
       - 'dependencies'
+
+  # Documentation tooling (Zensical and its transitive dependencies, hash-pinned in requirements-docs.txt).
+  - package-ecosystem: 'pip'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: '⬆️'
+    labels:
+      - 'dependencies'

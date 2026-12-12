@@ -86,7 +86,8 @@ should be tested against your service.
 - The Maven wrapper pins the Maven distribution and the wrapper jar by SHA-256.
 - GitHub Actions are pinned by commit SHA; CI has read-only permissions, CodeQL (Java) runs weekly and on pull requests, and pull
   requests get a dependency review.
-- Dependabot proposes weekly updates for Maven and GitHub Actions, with a 3-day cooldown (7 days for Maven majors).
+- Dependabot proposes weekly updates for Maven, GitHub Actions and the hash-pinned documentation tooling (pip), with a 3-day cooldown (7 days for Maven majors).
+- Secret scanning with push protection is on, `main` requires the CI check, and an OpenSSF Scorecard workflow tracks these practices.
 - No third-party binaries are committed. (Old commits contain jars that were later removed; see the history.)
 
 ## History note
