@@ -17,6 +17,12 @@ public class Function extends DerivedSymbol implements Identifiable<String> {
 
   private ITypeDef returnType;
   private ElementInfo returnElement;
+
+  /**
+   * True when the response has several child elements and the function returns them as one record.
+   */
+  private boolean returnsResponseRecord;
+
   private String defaultLocation;
   private String soapAction;
   private List<Exception> exceptions = new ArrayList<Exception>();
@@ -39,6 +45,14 @@ public class Function extends DerivedSymbol implements Identifiable<String> {
 
   public ElementInfo getReturnElement() {
     return returnElement;
+  }
+
+  public boolean isReturnsResponseRecord() {
+    return returnsResponseRecord;
+  }
+
+  public void setReturnsResponseRecord(boolean returnsResponseRecord) {
+    this.returnsResponseRecord = returnsResponseRecord;
   }
 
   public void setReturnElement(ElementInfo returnElement) {

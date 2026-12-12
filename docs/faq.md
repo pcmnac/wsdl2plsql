@@ -4,8 +4,6 @@
 
 - **Constructs rejected with an error** (use `--lenient` to skip them): `xs:any`, `xs:attribute` and attribute groups, `xs:group`
   references, simple content and repeating groups. The error names the element or type, so nothing is dropped silently.
-- **One output element per operation.** A response with several sibling child elements fails with "Return complex type should be at
-  most one child". Wrap them in one element in the contract if you control it.
 - **Supported XSD types** are the ones in the [mapping table](concepts.md#type-mapping); anything else stops generation with
   `Unsupported type`.
 - **Only enumeration facets are enforced.** Length, pattern and range restrictions map to the base type with no check.

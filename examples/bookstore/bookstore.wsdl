@@ -63,7 +63,11 @@
         </xs:sequence>
       </xs:complexType>
       <xs:complexType name="PlaceOrderResponse">
-        <xs:sequence><xs:element name="orderId" type="xs:string"/></xs:sequence>
+        <xs:sequence>
+          <xs:element name="orderId" type="xs:string"/>
+          <xs:element name="total" type="xs:decimal"/>
+          <xs:element name="estimatedDelivery" type="xs:date"/>
+        </xs:sequence>
       </xs:complexType>
 
       <xs:element name="GetBook" type="tns:GetBookRequest"/>

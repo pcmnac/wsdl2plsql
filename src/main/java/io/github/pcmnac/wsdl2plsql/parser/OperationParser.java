@@ -126,9 +126,18 @@ public abstract class OperationParser {
         L.debug("Function output has no parts: {}", function.getElement().getName());
       } else if (outputSoapBody.getParts().size() == 1) {
         Part part = outputSoapBody.getParts().get(0);
-        function.setReturnType(extractReturnType(part));
-        if (function.getReturnType() != null) {
-          function.setReturnElement(getResultElement(part));
+        ComplexType responseRecord = multiChildResponse(part);
+        if (responseRecord != null) {
+          // Several child elements: the function returns one record with a field for each.
+          Element wrapper = context.findElement(part.getElement());
+          function.setReturnType(responseRecordType(wrapper, responseRecord));
+          function.setReturnElement(new ElementInfo(wrapper));
+          function.setReturnsResponseRecord(true);
+        } else {
+          function.setReturnType(extractReturnType(part));
+          if (function.getReturnType() != null) {
+            function.setReturnElement(getResultElement(part));
+          }
         }
       } else {
         throw new RuntimeException("Output Body message must have at most one part!");
@@ -190,6 +199,28 @@ public abstract class OperationParser {
     }
 
     return complexType;
+  }
+
+  /** The response type when the response element has more than one child element, else null. */
+  private ComplexType multiChildResponse(Part part) {
+    if (part.getType() != null || part.getElement() == null) {
+      return null;
+    }
+    ComplexType complexType = getComplexType(context.findElement(part.getElement()));
+    if (complexType != null && ContentModel.elementsOf(context, complexType).size() > 1) {
+      return complexType;
+    }
+    return null;
+  }
+
+  /** Makes sure the response type has a record (an anonymous one is named after its element). */
+  private ITypeDef responseRecordType(Element wrapper, ComplexType complexType) {
+    if (complexType.getName() == null) {
+      complexType.setName(wrapper.getName());
+      complexType.setQname(new QName(complexType.getNamespaceUri(), wrapper.getName()));
+      new TypesParser(context).dissectComplexType(complexType);
+    }
+    return new ComplexTypeDef(context, complexType.getQname());
   }
 
   protected ITypeDef extractReturnType(Part part) {

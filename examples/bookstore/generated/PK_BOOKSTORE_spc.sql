@@ -14,6 +14,9 @@ CREATE OR REPLACE PACKAGE pk_bookstore AS
     -- {urn:example:bookstore}Book
     TYPE tp_rc_book;
 
+    -- {urn:example:bookstore}PlaceOrderResponse
+    TYPE tp_rc_place_order_response;
+
     -- array of {http://www.w3.org/2001/XMLSchema}string
     TYPE tp_va_string;
 
@@ -50,6 +53,16 @@ CREATE OR REPLACE PACKAGE pk_bookstore AS
         m_in_stock BOOLEAN,
         -- {urn:example:bookstore}cover
         m_cover BLOB
+    );
+
+    -- {urn:example:bookstore}PlaceOrderResponse
+    TYPE tp_rc_place_order_response IS RECORD (
+        -- {urn:example:bookstore}orderId
+        m_order_id CLOB,
+        -- {urn:example:bookstore}total
+        m_total NUMBER,
+        -- {urn:example:bookstore}estimatedDelivery
+        m_estimated_delivery TIMESTAMP WITH TIME ZONE
     );
 
     -- array of {http://www.w3.org/2001/XMLSchema}string
@@ -138,7 +151,7 @@ CREATE OR REPLACE PACKAGE pk_bookstore AS
      * @param wp_line {urn:example:bookstore}line
      * @param wp_url Service URL
      * 
-     * @return {urn:example:bookstore}orderId
+     * @return {urn:example:bookstore}PlaceOrderResult
      * 
      * @throws err_soap_fault
      * 
@@ -153,7 +166,7 @@ CREATE OR REPLACE PACKAGE pk_bookstore AS
         -- url
         wp_url VARCHAR2 DEFAULT 'https://books.example.com/soap'
     )
-    RETURN CLOB;
+    RETURN tp_rc_place_order_response;
 
 END pk_bookstore;
 /

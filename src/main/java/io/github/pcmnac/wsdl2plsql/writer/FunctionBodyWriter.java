@@ -378,7 +378,27 @@ public class FunctionBodyWriter extends BaseWriter {
         toQName(K.Elem.BODY),
         varNsMap.name());
 
-    if (!function.isVoid()) {
+    if (function.isReturnsResponseRecord()) {
+      // The record is the response element itself: each field is read from a child of the body.
+      RecordType responseRecord =
+          (RecordType) getContext().getCustomType(function.getReturnType().getId());
+      for (Field field : responseRecord.getMembers()) {
+        body.l(
+            generateResultExtractString(
+                varResponseBody,
+                varNsMap,
+                varTempNode,
+                varResult.name() + ".",
+                field.getType(),
+                field.name(),
+                "",
+                field.getElement(),
+                null,
+                INDENT + 1));
+      }
+
+      body.l(INDENT + 1, "%s %s;", ke.returnKey(), varResult.name());
+    } else if (!function.isVoid()) {
       body.l(
           generateResultExtractString(
               varResponseBody,
