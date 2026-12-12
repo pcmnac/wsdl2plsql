@@ -77,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
         if action == "urn:example:bookstore/PlaceOrder":
             customer = re.search(r"<tns:customer>(.*?)</tns:customer>", text)
             shipping = re.search(r"<tns:shipping>(.*?)</tns:shipping>", text)
-            lines = re.findall(r"<tns:line>.*?</tns:line>", text)
+            lines = re.findall(r"<tns:line[ >].*?</tns:line>", text)
             if not customer or not shipping or len(lines) != 2:
                 return self.reply(400, "text/plain", "customer, shipping and two lines are required")
             if not lines[0].startswith('<tns:line gift="true">') or lines[1].startswith("<tns:line "):

@@ -48,7 +48,7 @@ Some schema constructs have no PL/SQL representation yet: `xs:any` wildcards, at
 generating anyway would produce a request that silently lacks it:
 
 ```text
-Generation failed: attribute 'id' of complex type 'T' is not supported. Fix the WSDL, or use --lenient to generate without it (the request will lack it).
+Generation failed: complex type (anonymous) contains an xs:any wildcard. Fix the WSDL, or use --lenient to generate without it (the request will lack it).
 ```
 
 `-l` generates anyway, logs one warning per skipped construct, and leaves it out of the request and the response mapping. Use it only
