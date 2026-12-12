@@ -22,7 +22,7 @@ CI runs the same command. Run `./mvnw spotless:apply` to fix formatting.
 
 ## Commits
 
-Short, imperative messages; the history uses prefixes such as `build:`, `style:`, `test:`, `ci:`, `docs:`. Dependabot uses `⬆️`.
+Short, imperative messages in the form `<gitmoji> <type>(<scope>): <message>`, for example `✨ feat(parser): support xs:any` or `🐛 fix(writer): end scripts with a slash`. The full table of gitmojis and types is in [AGENTS.md](AGENTS.md). Dependabot uses `⬆️`.
 
 ## Dependencies
 

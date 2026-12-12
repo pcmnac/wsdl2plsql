@@ -27,6 +27,25 @@ service from its WSDL. Parsing uses `soa-model-core` (predic8), templating uses 
 - Generator output is covered by a golden-file test (`GeneratorGoldenTest`). If output changes on purpose, regenerate the three
   files in `src/test/resources/golden` with the command above and review the diff.
 - Dependabot commits use the `⬆️` prefix.
+- **Commit messages and PR titles** (squash merges use the PR title) follow the dsplay repositories' style:
+  `<gitmoji> <type>(<scope>): <short imperative message>`, lowercase after the colon, no trailing period. The scope is optional
+  (`📝 docs: ...`). A ticket id goes last in brackets: `[DSP-1697]`. Keep the `Co-Authored-By` line when an agent wrote the commit.
+
+  | Gitmoji | Type | Use for |
+  | --- | --- | --- |
+  | ✨ | `feat` | new capability |
+  | 🐛 | `fix` | bug fix |
+  | 📝 | `docs` | documentation, ADRs, examples text |
+  | ✅ | `test` | tests only |
+  | ♻️ | `refactor` | no behavior change |
+  | 👷 | `ci` | workflows |
+  | ⬆️ | `chore(deps)` | dependency updates |
+  | 🔧 | `chore` | config, tooling, housekeeping |
+  | 🔥 | `chore` | removing code or files |
+  | 🔒 | `fix(security)` | security fixes |
+  | 💄 | `style` | formatting, docs site look |
+
+  Examples: `✨ feat(parser): support xs:any as raw XML`, `🐛 fix(writer): end generated scripts with a slash`.
 - Keep the legacy `wsdl2plsql` class name; SpotBugs exclusions say why.
 - GitHub Actions are pinned by commit SHA with a `# vX.Y.Z` comment.
 
