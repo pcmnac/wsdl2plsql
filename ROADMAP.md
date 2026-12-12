@@ -4,7 +4,7 @@ What is planned, in rough order. It is a statement of intent, not a promise; the
 
 ## Next
 
-- **Distribution:** the container image on GHCR is built by the release workflow from the first tag; then a Homebrew tap, and Maven Central if there is demand for using the generator as a library.
+- **Distribution:** the jar, checksums and the container image on GHCR ship with each release. Next, a Homebrew tap. Maven Central only if someone needs the generator as a library or a Maven/Gradle plugin; a command-line tool does not need it.
 
 ## Later
 
