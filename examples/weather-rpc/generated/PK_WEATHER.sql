@@ -312,3 +312,4 @@ CREATE OR REPLACE PACKAGE BODY pk_weather AS
     END fc_is_raining;
 
 END pk_weather;
+/

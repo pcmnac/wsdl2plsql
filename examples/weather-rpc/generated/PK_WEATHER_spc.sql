@@ -79,3 +79,4 @@ CREATE OR REPLACE PACKAGE pk_weather AS
     RETURN BOOLEAN;
 
 END pk_weather;
+/

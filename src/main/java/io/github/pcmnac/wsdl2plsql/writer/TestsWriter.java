@@ -216,6 +216,7 @@ public class TestsWriter extends BaseWriter {
 
     // END
     tests.l(0, "%s;", ke.end());
+    tests.l("/");
     tests.l();
 
     return tests.toString();

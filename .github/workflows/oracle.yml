@@ -1,0 +1,35 @@
+name: oracle
+
+# Proves the generated PL/SQL in a real database: compiles the packages of every example in Oracle Database
+# Free and calls the SOAP 1.1 and SOAP 1.2 calculator clients against a mock SOAP server (see scripts/oracle-it.sh).
+# The Oracle image is pinned by digest; Dependabot does not track it, so bump it by hand when needed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ['src/**', 'examples/**', 'it/**', 'scripts/oracle-it.sh', 'pom.xml', '.github/workflows/oracle.yml']
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/oracle-it.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: oracle-it-logs
+          path: target/oracle-it

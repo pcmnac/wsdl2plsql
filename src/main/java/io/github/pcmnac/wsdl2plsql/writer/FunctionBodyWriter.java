@@ -83,6 +83,7 @@ public class FunctionBodyWriter extends BaseWriter {
 
     // END packageName;
     functions.l("%s %s;", ke.end(), packageName);
+    functions.l("/");
 
     return functions.toString();
   }
