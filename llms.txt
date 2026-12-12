@@ -1,0 +1,20 @@
+# wsdl2plsql
+
+> Generates an Oracle PL/SQL client (package specification, body and test script) for a SOAP 1.1 or 1.2 service from its WSDL. A Java 21 command-line tool; the generated code uses only built-in Oracle packages (`UTL_HTTP`, `XMLTYPE`, ...). MIT licensed.
+
+## Documentation
+
+- [Documentation site](https://pcmnac.github.io/wsdl2plsql/): the pages below with diagrams; `llms-full.txt` there has every page in one file.
+- [README](https://raw.githubusercontent.com/pcmnac/wsdl2plsql/main/README.md): install, a first run, what is supported.
+- [Agent skill](https://raw.githubusercontent.com/pcmnac/wsdl2plsql/main/skills/wsdl2plsql/SKILL.md): a compact guide with the rules that are easy to get wrong.
+- [Use with AI assistants](https://raw.githubusercontent.com/pcmnac/wsdl2plsql/main/docs/ai.md): rules to paste into a project.
+- [Command line](https://raw.githubusercontent.com/pcmnac/wsdl2plsql/main/docs/cli.md): every option.
+- [Generated code](https://raw.githubusercontent.com/pcmnac/wsdl2plsql/main/docs/generated-code.md): what the package contains.
+- [Security](https://raw.githubusercontent.com/pcmnac/wsdl2plsql/main/docs/security.md): escaping, wallets, what you must provide.
+- [FAQ and limitations](https://raw.githubusercontent.com/pcmnac/wsdl2plsql/main/docs/faq.md): unsupported constructs, Oracle versions.
+
+## Project
+
+- [Source](https://github.com/pcmnac/wsdl2plsql)
+- [Releases](https://github.com/pcmnac/wsdl2plsql/releases)
+- [Changelog](https://raw.githubusercontent.com/pcmnac/wsdl2plsql/main/CHANGELOG.md)
