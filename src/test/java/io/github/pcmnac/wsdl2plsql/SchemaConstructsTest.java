@@ -278,4 +278,63 @@ class SchemaConstructsTest {
         .isInstanceOf(ParsingException.class)
         .hasMessageContaining("repeating");
   }
+
+  @Test
+  void digitsFacetsBecomeInputChecks(@TempDir Path dir) throws IOException {
+    String body =
+        generate(
+            wsdl(
+                """
+                <xs:simpleType name="Money"><xs:restriction base="xs:decimal">
+                  <xs:totalDigits value="8"/><xs:fractionDigits value="2"/>
+                </xs:restriction></xs:simpleType>
+                """,
+                "<xs:sequence><xs:element name=\"price\" type=\"tns:Money\"/></xs:sequence>"),
+            false,
+            dir);
+
+    assertThat(body)
+        .contains("> 8 THEN")
+        .contains("wp_price <> ROUND(wp_price, 2)")
+        .contains("wp_price must have at most 2 decimal places.");
+  }
+
+  @Test
+  void aNamedGroupReferenceIsExpandedInPlace(@TempDir Path dir) throws IOException {
+    String body =
+        generate(
+            wsdl(
+                """
+                <xs:group name="Person"><xs:sequence>
+                  <xs:element name="first" type="xs:string"/>
+                  <xs:element name="last" type="xs:string" minOccurs="0"/>
+                </xs:sequence></xs:group>
+                """,
+                "<xs:sequence><xs:group ref=\"tns:Person\"/><xs:element name=\"age\" type=\"xs:int\"/></xs:sequence>"),
+            false,
+            dir);
+
+    assertThat(body).contains("wp_first").contains("wp_last").contains("wp_age");
+  }
+
+  @Test
+  void aGroupReferenceAsTheWholeContentIsExpanded(@TempDir Path dir) throws IOException {
+    String body =
+        generate(
+            wsdl(
+                "<xs:group name=\"G\"><xs:sequence><xs:element name=\"only\" type=\"xs:string\"/></xs:sequence></xs:group>",
+                "<xs:group ref=\"tns:G\"/>"),
+            false,
+            dir);
+
+    assertThat(body).contains("wp_only");
+  }
+
+  @Test
+  void aGroupReferenceToAMissingGroupIsRejected(@TempDir Path dir) {
+    assertThatThrownBy(() ->
+            generate(
+                wsdl("", "<xs:sequence><xs:group ref=\"tns:Nope\"/></xs:sequence>"), false, dir))
+        .isInstanceOf(ParsingException.class);
+  }
 }

@@ -7,6 +7,7 @@ import com.predic8.schema.ComplexType;
 import com.predic8.schema.Derivation;
 import com.predic8.schema.Element;
 import com.predic8.schema.Extension;
+import com.predic8.schema.Group;
 import com.predic8.schema.GroupRef;
 import com.predic8.schema.ModelGroup;
 import com.predic8.schema.Schema;
@@ -101,8 +102,8 @@ final class ContentModel {
       }
     } else if (model instanceof ModelGroup group) {
       flatten(context, group, false, owner, out);
-    } else if (model instanceof GroupRef) {
-      context.unsupported(owner + " is defined by an xs:group reference.");
+    } else if (model instanceof GroupRef ref) {
+      expand(context, ref, owner, out);
     }
   }
 
@@ -125,10 +126,39 @@ final class ContentModel {
         long already = out.stream().filter(p -> p.element() instanceof RawXmlElement).count();
         out.add(
             new Particle(new RawXmlElement(already == 0 ? "any" : "any" + (already + 1)), true));
-      } else if (particle instanceof GroupRef) {
-        context.unsupported(owner + " contains an xs:group reference.");
+      } else if (particle instanceof GroupRef ref) {
+        expand(context, ref, owner, out);
       }
     }
+  }
+
+  /**
+   * A named group is expanded in place. The reference's own minOccurs is not exposed by the parser
+   * library, so the group is treated as present and only the elements' own occurrence applies.
+   */
+  private static void expand(Context context, GroupRef ref, String owner, List<Particle> out) {
+    Group group = findGroup(context, ref.getRef());
+    if (group == null) {
+      context.unsupported(
+          owner + " references the xs:group '" + ref.getRef() + "', which is not defined.");
+    } else if (group.getModel() instanceof ModelGroup model) {
+      flatten(context, model, false, owner, out);
+    }
+  }
+
+  private static Group findGroup(Context context, QName name) {
+    for (Types types : context.getDefs().getTypes()) {
+      if (types == null) {
+        continue;
+      }
+      for (Schema schema : types.getAllSchemas()) {
+        Group group = schema.getGroup(name);
+        if (group != null) {
+          return group;
+        }
+      }
+    }
+    return null;
   }
 
   private static boolean repeats(ModelGroup group) {

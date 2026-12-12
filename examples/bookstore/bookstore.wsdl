@@ -18,6 +18,7 @@
         <xs:restriction base="xs:int">
           <xs:minInclusive value="1"/>
           <xs:maxInclusive value="100"/>
+          <xs:totalDigits value="3"/>
         </xs:restriction>
       </xs:simpleType>
 

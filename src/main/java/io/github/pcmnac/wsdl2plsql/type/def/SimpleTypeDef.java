@@ -96,8 +96,10 @@ public class SimpleTypeDef extends XsdTypeDef {
         validator.setMinExclusive(v);
       } else if (numeric && facet instanceof MaxExclusiveFacet) {
         validator.setMaxExclusive(v);
-      } else if (facet instanceof TotalDigitsFacet || facet instanceof FractionDigits) {
-        getContext().warn("totalDigits/fractionDigits facet");
+      } else if (numeric && facet instanceof TotalDigitsFacet) {
+        validator.setTotalDigits(v);
+      } else if (numeric && facet instanceof FractionDigits) {
+        validator.setFractionDigits(v);
       }
     }
     if (!validator.isEmpty()) {
