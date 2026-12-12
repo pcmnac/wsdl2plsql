@@ -179,6 +179,7 @@
           <appendAssemblyId>false</appendAssemblyId>
           <archive>
             <manifest>
+              <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
               <mainClass>io.github.pcmnac.wsdl2plsql.wsdl2plsql</mainClass>
             </manifest>
           </archive>

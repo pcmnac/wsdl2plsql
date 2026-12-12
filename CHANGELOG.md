@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- SOAP 1.2 support, chosen from the WSDL bindings or with `-s 1.1|1.2|auto`.
+- `xs:choice`, nested groups, attributes and multi-element responses in the generated records.
+- `--lenient` to skip, with a warning, schema constructs that cannot be generated; otherwise the tool fails with a clear message.
+- Generated runtime configuration: `pr_set_timeout`, `pr_set_basic_auth`, `pr_set_wallet`, `pr_set_header`, `pr_clear_headers`.
+- UTF-8 request bodies with a correct byte `Content-Length`; HTTP status checked after the fault block.
+- `--version`.
+- Oracle integration tests in CI against a strict SOAP mock, a documentation site, examples and ADRs.
+
+### Changed
+- Java package moved from `br.gov.serpro` to `io.github.pcmnac.wsdl2plsql`.
+- Generated scripts end with `/` so they run in SQL*Plus and SQLcl.
+
+### Fixed
+- Several generated-code errors found by compiling and running the output on Oracle Free (see the git history).
