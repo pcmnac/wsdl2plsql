@@ -41,4 +41,5 @@ Update `CHANGELOG.md`, then push a tag such as `v0.1.0`. The `Release` workflow 
 and a CycloneDX SBOM, attests provenance, and opens a **draft** release; review and publish it by hand.
 Verify a download with `gh attestation verify wsdl2plsql-<version>.jar --repo pcmnac/wsdl2plsql`.
 
+How decisions are made: [GOVERNANCE.md](GOVERNANCE.md). What is planned: [ROADMAP.md](ROADMAP.md).
 Everyone is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
