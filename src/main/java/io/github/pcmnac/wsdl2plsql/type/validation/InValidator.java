@@ -48,14 +48,9 @@ public class InValidator extends BaseInputValidator {
   }
 
   @Override
-  public String randomValue() {
-    String result = "abcdef";
-
-    if (!validValues.isEmpty()) {
-      result = validValues.get((int) (Math.random() * validValues.size()));
-    }
-
-    return result;
+  public String sampleValue() {
+    // The first listed value keeps the generated test script reproducible.
+    return validValues.isEmpty() ? "'abcdef'" : validValues.get(0);
   }
 
   @Override

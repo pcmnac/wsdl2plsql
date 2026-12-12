@@ -121,6 +121,7 @@ BEGIN
 
         wl_result CLOB;
         wl_customer CLOB;
+        wl_shipping CLOB;
         wl_line pk_bookstore.tp_va_order_line;
 
         t NUMBER;
@@ -128,6 +129,8 @@ BEGIN
 
         -- fill input parameters
         wl_customer := 'abcdef';
+
+        wl_shipping := 'STANDARD';
 
         wl_line := pk_bookstore.tp_va_order_line();
 
@@ -142,7 +145,7 @@ BEGIN
         dbms_output.put_line('---------------------------');
         dbms_output.put_line('Invoking fc_place_order()');
         t := dbms_utility.get_time();
-        wl_result := pk_bookstore.fc_place_order(wl_customer, wl_line);
+        wl_result := pk_bookstore.fc_place_order(wl_customer, wl_shipping, wl_line);
 
         dbms_output.put_line('network time: ' || round((dbms_utility.get_time() - t) * 10) || 'ms');
         dbms_output.put_line('wl_result: ' || (dbms_xmlgen.convert(wl_result, dbms_xmlgen.entity_encode)));
@@ -169,4 +172,5 @@ BEGIN
     END;
 
 END;
+/
 

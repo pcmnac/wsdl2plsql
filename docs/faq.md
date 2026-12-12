@@ -9,14 +9,15 @@
 - **Only enumeration facets are enforced.** Length, pattern and range restrictions map to the base type with no check.
 - **Messages with several body parts** are not supported ("Output Body message must have at most one part").
 - **`Content-Length` counts characters, not bytes** (`length(wp_data)`), so non-ASCII payloads should be tested against your service.
-- **Not compiled in CI.** The tests compare the generated text with the expected output; the PL/SQL is not yet compiled against an
-  Oracle database in this repository's CI. Compile it in your environment, and report anything that does not.
+- **Verified on one Oracle version.** Besides comparing the generated text with the expected output, CI compiles every example in
+  Oracle Database Free 23ai and calls the SOAP 1.1 and 1.2 calculators against a mock server (a sum and a fault each). Other Oracle
+  versions are not tested: compile the output in your environment and report anything that does not.
 
 ## Which Oracle versions work?
 
 The code uses `UTL_HTTP`, `XMLTYPE`, `DBMS_XMLGEN`, `DBMS_LOB` and `UTL_ENCODE`, all long-standing Oracle packages. The generated
 specification also uses `BOOLEAN` record fields (PL/SQL only, not usable from plain SQL) and `VARRAY(100000)` collections. It was
-written for Oracle 11g/12c-era databases; compile it on your version and report problems.
+written for Oracle 11g/12c-era databases and is tested on 23ai.
 
 ## Can I run it in the database?
 

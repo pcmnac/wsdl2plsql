@@ -186,8 +186,7 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
             '<soapenv:Envelope ' || wl_ns_map || '>' ||
                 '<soapenv:Header/>' ||
                 '<soapenv:Body>' ||
-                    '<tns:GetBook>' ||'';
-
+                    '<tns:GetBook>' ||
                         '<tns:isbn>' || (dbms_xmlgen.convert(wp_isbn, dbms_xmlgen.entity_encode)) || '</tns:isbn>' || 
                     '</tns:GetBook>' ||
                 '</soapenv:Body>' ||
@@ -222,7 +221,7 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
                 ex_soap_fault.m_faultactor := dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode);
             END IF;
 
-            raise_application_error(-20001, ex_soap_fault.m_faultstring);
+            raise_application_error(-20001, dbms_lob.substr(ex_soap_fault.m_faultstring, 2000, 1));
 
         END IF;
 
@@ -346,7 +345,7 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
                 ex_soap_fault.m_faultactor := dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode);
             END IF;
 
-            raise_application_error(-20001, ex_soap_fault.m_faultstring);
+            raise_application_error(-20001, dbms_lob.substr(ex_soap_fault.m_faultstring, 2000, 1));
 
         END IF;
 
@@ -426,6 +425,8 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
     FUNCTION fc_place_order (
         -- {urn:example:bookstore}customer
         wp_customer IN CLOB,
+        -- {urn:example:bookstore}shipping
+        wp_shipping IN CLOB,
         -- {urn:example:bookstore}line
         wp_line IN tp_va_order_line,
         -- url
@@ -448,14 +449,20 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
                 '<soapenv:Header/>' ||
                 '<soapenv:Body>' ||
                     '<tns:PlaceOrder>' ||
-                        '<tns:customer>' || (dbms_xmlgen.convert(wp_customer, dbms_xmlgen.entity_encode)) || '</tns:customer>' ||                         '';
+                        '<tns:customer>' || (dbms_xmlgen.convert(wp_customer, dbms_xmlgen.entity_encode)) || '</tns:customer>' || '';
+
+                        IF wp_shipping NOT IN ('STANDARD', 'EXPRESS') THEN
+                            RAISE_APPLICATION_ERROR(-20002, '"' || wp_shipping || '" is not a valid value for wp_shipping. Valid values: [''STANDARD'', ''EXPRESS''].');
+                        END IF;
+
+                        wl_request := wl_request ||
+                        '<tns:shipping>' || (dbms_xmlgen.convert(wp_shipping, dbms_xmlgen.entity_encode)) || '</tns:shipping>' ||                         '';
 
                         IF wp_line IS NOT NULL AND wp_line.COUNT > 0 THEN
                         FOR i6 IN wp_line.FIRST..wp_line.LAST LOOP
                                 wl_request := wl_request ||
 
-                                '<tns:line>' || '';
-
+                                '<tns:line>' || 
                                     '<tns:isbn>' || (dbms_xmlgen.convert(wp_line(i6).m_isbn, dbms_xmlgen.entity_encode)) || '</tns:isbn>' || 
                                     '<tns:quantity>' || wp_line(i6).m_quantity || '</tns:quantity>' || 
                                 '</tns:line>' ||
@@ -499,7 +506,7 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
                 ex_soap_fault.m_faultactor := dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode);
             END IF;
 
-            raise_application_error(-20001, ex_soap_fault.m_faultstring);
+            raise_application_error(-20001, dbms_lob.substr(ex_soap_fault.m_faultstring, 2000, 1));
 
         END IF;
 
@@ -515,3 +522,4 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
     END fc_place_order;
 
 END pk_bookstore;
+/

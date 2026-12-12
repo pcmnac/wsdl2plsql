@@ -216,6 +216,7 @@ public class TestsWriter extends BaseWriter {
 
     // END
     tests.l(0, "%s;", ke.end());
+    tests.l("/");
     tests.l();
 
     return tests.toString();
@@ -257,7 +258,7 @@ public class TestsWriter extends BaseWriter {
     } else if (type instanceof SimpleTypeDef) {
       InputValidator validator = ((SimpleTypeDef) type).getInputValidator();
       if (validator != null) {
-        block.l(depth, "%s := %s;", var, validator.randomValue());
+        block.l(depth, "%s := %s;", var, validator.sampleValue());
       } else {
         block.l(depth, "%s := %s;", var, generateValue(type.getXsdType().getLocalPart()));
       }

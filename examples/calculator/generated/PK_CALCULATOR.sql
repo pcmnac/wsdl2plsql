@@ -224,7 +224,7 @@ CREATE OR REPLACE PACKAGE BODY pk_calculator AS
                 ex_soap_fault.m_faultactor := dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode);
             END IF;
 
-            raise_application_error(-20001, ex_soap_fault.m_faultstring);
+            raise_application_error(-20001, dbms_lob.substr(ex_soap_fault.m_faultstring, 2000, 1));
 
         END IF;
 
@@ -240,3 +240,4 @@ CREATE OR REPLACE PACKAGE BODY pk_calculator AS
     END fc_add;
 
 END pk_calculator;
+/

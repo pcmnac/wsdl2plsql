@@ -81,6 +81,8 @@ public class SpecWriter extends BaseWriter {
 
     // END packageName;
     spec.l(String.format("%s %s;", ke.end(), packageName));
+    // SQL*Plus and SQLcl only run a PL/SQL unit once the slash terminator is read.
+    spec.l("/");
 
     return spec.toString();
   }

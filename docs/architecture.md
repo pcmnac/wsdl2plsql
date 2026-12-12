@@ -85,6 +85,10 @@ Two small strategies are plugged into the `Context`:
 
 ## Quality gates
 
-The output is protected by a **golden-file test** (`GeneratorGoldenTest`) and by `ExamplesTest`, which regenerates every folder under
+The generated PL/SQL is **compiled and executed in Oracle Database Free** by `scripts/oracle-it.sh` (CI workflow `oracle`): every example
+is compiled with no errors, and the calculator clients, SOAP 1.1 and 1.2, call a strict mock SOAP server. Its first run found two
+generator bugs that text comparison had missed.
+
+The output is also protected by a **golden-file test** (`GeneratorGoldenTest`) and by `ExamplesTest`, which regenerates every folder under
 `examples/` and compares it with the committed output. A change in generated code is therefore always visible in a diff. Build rules
 (exact versions, Spotless, SpotBugs, CodeQL) are recorded as [decisions](adr/README.md).
