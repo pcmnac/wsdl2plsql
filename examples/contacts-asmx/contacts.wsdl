@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shaped like what ASP.NET (ASMX) and WCF publish: the "s" prefix, an empty request element, nillable
+     elements, an ArrayOf... wrapper, and both a SOAP 1.1 and a SOAP 1.2 binding for the same port type. -->
+<wsdl:definitions xmlns:s="http://www.w3.org/2001/XMLSchema"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+    xmlns:tns="http://contacts.example.com/"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    targetNamespace="http://contacts.example.com/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://contacts.example.com/">
+      <s:element name="Ping">
+        <s:complexType/>
+      </s:element>
+      <s:element name="PingResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="PingResult" type="s:string"/>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetContacts">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="filter" type="s:string"/>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetContactsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetContactsResult" type="tns:ArrayOfContact"/>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfContact">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="Contact" nillable="true" type="tns:Contact"/>
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="Contact">
+        <s:sequence>
+          <s:element minOccurs="1" maxOccurs="1" name="Id" type="s:int"/>
+          <s:element minOccurs="0" maxOccurs="1" name="Name" type="s:string"/>
+          <s:element minOccurs="0" maxOccurs="1" name="Email" type="s:string"/>
+          <s:element minOccurs="0" maxOccurs="1" name="Phones" type="tns:ArrayOfString"/>
+          <s:element minOccurs="1" maxOccurs="1" name="Birthday" type="s:dateTime"/>
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfString">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="string" nillable="true" type="s:string"/>
+        </s:sequence>
+      </s:complexType>
+      <s:element name="SaveContact">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="contact" type="tns:Contact"/>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SaveContactResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="SaveContactResult" type="s:boolean"/>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="PingSoapIn"><wsdl:part name="parameters" element="tns:Ping"/></wsdl:message>
+  <wsdl:message name="PingSoapOut"><wsdl:part name="parameters" element="tns:PingResponse"/></wsdl:message>
+  <wsdl:message name="GetContactsSoapIn"><wsdl:part name="parameters" element="tns:GetContacts"/></wsdl:message>
+  <wsdl:message name="GetContactsSoapOut"><wsdl:part name="parameters" element="tns:GetContactsResponse"/></wsdl:message>
+  <wsdl:message name="SaveContactSoapIn"><wsdl:part name="parameters" element="tns:SaveContact"/></wsdl:message>
+  <wsdl:message name="SaveContactSoapOut"><wsdl:part name="parameters" element="tns:SaveContactResponse"/></wsdl:message>
+  <wsdl:portType name="ContactServiceSoap">
+    <wsdl:operation name="Ping"><wsdl:input message="tns:PingSoapIn"/><wsdl:output message="tns:PingSoapOut"/></wsdl:operation>
+    <wsdl:operation name="GetContacts"><wsdl:input message="tns:GetContactsSoapIn"/><wsdl:output message="tns:GetContactsSoapOut"/></wsdl:operation>
+    <wsdl:operation name="SaveContact"><wsdl:input message="tns:SaveContactSoapIn"/><wsdl:output message="tns:SaveContactSoapOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="ContactServiceSoap" type="tns:ContactServiceSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Ping"><soap:operation soapAction="http://contacts.example.com/Ping" style="document"/><wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output></wsdl:operation>
+    <wsdl:operation name="GetContacts"><soap:operation soapAction="http://contacts.example.com/GetContacts" style="document"/><wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output></wsdl:operation>
+    <wsdl:operation name="SaveContact"><soap:operation soapAction="http://contacts.example.com/SaveContact" style="document"/><wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="ContactServiceSoap12" type="tns:ContactServiceSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="Ping"><soap12:operation soapAction="http://contacts.example.com/Ping" style="document"/><wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output></wsdl:operation>
+    <wsdl:operation name="GetContacts"><soap12:operation soapAction="http://contacts.example.com/GetContacts" style="document"/><wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output></wsdl:operation>
+    <wsdl:operation name="SaveContact"><soap12:operation soapAction="http://contacts.example.com/SaveContact" style="document"/><wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="ContactService">
+    <wsdl:port name="ContactServiceSoap" binding="tns:ContactServiceSoap"><soap:address location="http://localhost/ContactService.asmx"/></wsdl:port>
+    <wsdl:port name="ContactServiceSoap12" binding="tns:ContactServiceSoap12"><soap12:address location="http://localhost/ContactService.asmx"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

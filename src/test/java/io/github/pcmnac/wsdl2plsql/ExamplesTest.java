@@ -26,7 +26,8 @@ class ExamplesTest {
     "calculator, calculator.wsdl, pk_calculator",
     "calculator-soap12, calculator-soap12.wsdl, pk_calculator_soap12",
     "bookstore, bookstore.wsdl, pk_bookstore",
-    "weather-rpc, weather.wsdl, pk_weather"
+    "weather-rpc, weather.wsdl, pk_weather",
+    "contacts-asmx, contacts.wsdl, pk_contacts"
   })
   void committedOutputMatchesTheGenerator(String dir, String wsdl, String pkg, @TempDir Path out)
       throws IOException {

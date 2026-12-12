@@ -12,3 +12,4 @@ gen calculator  calculator.wsdl pk_calculator
 gen calculator-soap12 calculator-soap12.wsdl pk_calculator_soap12
 gen bookstore   bookstore.wsdl  pk_bookstore
 gen weather-rpc weather.wsdl    pk_weather
+gen contacts-asmx contacts.wsdl pk_contacts
