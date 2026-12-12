@@ -6,7 +6,7 @@ This page says how decisions are made so that contributors know what to expect.
 ## How changes happen
 
 - Everything goes through a pull request to `main`; nobody, including the maintainer, pushes to `main`.
-- A pull request needs the required checks green: build, tests, formatting and static analysis (`check`) and, once enabled, the
+- A pull request needs the required checks green: build, tests, formatting and static analysis (`check`) and the
   Oracle integration job. Dependency review and CodeQL run on every pull request.
 - Behavior of the generated PL/SQL changes only with a test and an explanation of the diff (see the golden files in
   [CONTRIBUTING.md](CONTRIBUTING.md)).
