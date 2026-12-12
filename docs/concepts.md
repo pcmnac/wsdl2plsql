@@ -10,6 +10,8 @@
 | output element | function return value |
 | complex type | `RECORD` named `tp_rc_<type>`, fields `m_<name>` |
 | element with `maxOccurs > 1` / `unbounded` | `VARRAY(100000)` named `tp_va_<type>` |
+| `xs:choice` | all alternatives become optional parameters or fields; set the one you want, the others stay `NULL` and are not sent |
+| nested `xs:sequence` / `xs:choice` | flattened into the enclosing record; optional when the group is optional or sits in a choice |
 | SOAP fault | exception `err_soap_fault` plus the fault in `ex_soap_fault` |
 | XML that cannot be parsed | exception `err_xml_parsing` |
 | value rejected before the call | exception `err_input_validation` |
