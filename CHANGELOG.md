@@ -19,6 +19,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A WSDL that is incomplete or inconsistent (missing binding, port type, soap:body, names or references) is refused with a message that says what is wrong, instead of a stack trace.
 - `xs:any` inside a type as a raw XML `CLOB` field.
 - Attributes declared with `ref` (a global attribute, or `xml:lang`/`xml:space`) and attributes with an inline simple type.
+- A required `nillable` element sent without a value carries `xsi:nil="true"`.
 
 ### Changed
 - Java package moved from `br.gov.serpro` to `io.github.pcmnac.wsdl2plsql`.

@@ -34,6 +34,11 @@ BEGIN
         raise_application_error(-20999, 'save returned false');
     END IF;
 
+    -- a required nillable element without a value goes out as xsi:nil (the mock rejects anything else)
+    wl_contact.m_name := 'NoBirthday';
+    wl_contact.m_birthday := NULL;
+    wl_saved := pk_contacts.fc_save_contact(wl_contact, 'http://127.0.0.1:8080/contacts');
+
     dbms_output.put_line('contacts client: OK');
 END;
 /

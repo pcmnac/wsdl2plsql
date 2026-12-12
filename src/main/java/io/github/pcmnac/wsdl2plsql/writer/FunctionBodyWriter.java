@@ -641,15 +641,7 @@ public class FunctionBodyWriter extends BaseWriter {
           body.l();
         }
 
-        body.a(
-            level,
-            "'<"
-                + toQName(element)
-                + ">' || "
-                + U.baseTypeToString(type.getXsdType().getLocalPart(), prefix + name)
-                + " || '</"
-                + toQName(element)
-                + ">' || ");
+        body.a(level, scalarElement(element, type, prefix + name) + " || ");
       }
 
     } else {
@@ -682,15 +674,7 @@ public class FunctionBodyWriter extends BaseWriter {
 
       } else {
         body.l();
-        body.a(
-            level,
-            "'<"
-                + toQName(element)
-                + ">' || "
-                + U.baseTypeToString(type.getXsdType().getLocalPart(), prefix + name)
-                + " || '</"
-                + toQName(element)
-                + ">' || ");
+        body.a(level, scalarElement(element, type, prefix + name) + " || ");
       }
     }
 
@@ -927,6 +911,32 @@ public class FunctionBodyWriter extends BaseWriter {
           .append(" || '\"' END");
     }
     return expression.toString();
+  }
+
+  /**
+   * The request text of a required simple element. A nillable one sent without a value carries
+   * {@code xsi:nil="true"} instead of an empty (and, for most types, invalid) body.
+   */
+  private String scalarElement(ElementInfo element, ITypeDef type, String variable) {
+    String qname = toQName(element);
+    String filled =
+        "'<"
+            + qname
+            + ">' || "
+            + U.baseTypeToString(type.getXsdType().getLocalPart(), variable)
+            + " || '</"
+            + qname
+            + ">'";
+    if (!element.isNillable()) {
+      return filled;
+    }
+    return "CASE WHEN "
+        + variable
+        + " IS NULL THEN '<"
+        + qname
+        + " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\"/>' ELSE "
+        + filled
+        + " END";
   }
 
   private String toXPathNode(ElementInfo element, String loopVar) {

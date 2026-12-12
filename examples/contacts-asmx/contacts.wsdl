@@ -44,7 +44,7 @@
           <s:element minOccurs="0" maxOccurs="1" name="Name" type="s:string"/>
           <s:element minOccurs="0" maxOccurs="1" name="Email" type="s:string"/>
           <s:element minOccurs="0" maxOccurs="1" name="Phones" type="tns:ArrayOfString"/>
-          <s:element minOccurs="1" maxOccurs="1" name="Birthday" type="s:dateTime"/>
+          <s:element minOccurs="1" maxOccurs="1" name="Birthday" nillable="true" type="s:dateTime"/>
           <s:any minOccurs="0" maxOccurs="1" processContents="lax"/>
         </s:sequence>
       </s:complexType>

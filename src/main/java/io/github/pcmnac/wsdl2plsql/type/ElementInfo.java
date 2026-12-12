@@ -17,6 +17,8 @@ public class ElementInfo {
 
   private boolean rawXml;
 
+  private boolean nillable;
+
   private String xmlName;
 
   private java.util.List<String> rawSiblings = java.util.List.of();
@@ -58,6 +60,7 @@ public class ElementInfo {
     // .getSchema().getTargetNamespace() : null);
 
     setOptional(Integer.parseInt(element.getMinOccurs()) == 0);
+    this.nillable = element.isNillable();
 
     if (element instanceof RawXmlElement raw) {
       this.rawXml = true;
@@ -72,6 +75,11 @@ public class ElementInfo {
 
   public void setXmlName(String xmlName) {
     this.xmlName = xmlName;
+  }
+
+  /** True when the schema declares {@code nillable="true"}. */
+  public boolean isNillable() {
+    return nillable;
   }
 
   /** True for an {@code xs:any} wildcard, carried as raw XML in a CLOB. */
