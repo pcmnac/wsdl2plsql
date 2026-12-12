@@ -32,17 +32,27 @@ import java.util.List;
 
 public class TypesParser {
   private Context context;
+  private boolean defaultExceptionsAdded;
 
   public TypesParser(Context context) {
     this.context = context;
   }
 
   public void parse() {
-    for (Types types : context.getDefs().getTypes()) {
-      for (Schema schema : types.getSchemas()) {
-        parse(schema);
+    List<Types> allTypes = context.getDefs().getTypes();
+    if (allTypes != null) {
+      for (Types types : allTypes) {
+        // RPC-style WSDLs may have no <types> at all; the model then yields a null entry.
+        if (types == null || types.getSchemas() == null) {
+          continue;
+        }
+        for (Schema schema : types.getSchemas()) {
+          parse(schema);
+        }
       }
     }
+    // The SOAP fault / validation exceptions are always needed, even with no schema to parse.
+    addDefaultExceptions();
   }
 
   private void parse(Schema schema) {
@@ -64,6 +74,11 @@ public class TypesParser {
   }
 
   public void addDefaultExceptions() {
+    if (defaultExceptionsAdded) {
+      return;
+    }
+    defaultExceptionsAdded = true;
+
     ComplexType soapFaultComplexType = null;
 
     if (context.getProtocol().equals(K.Protocol.SOAP_1_1)) {

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An RPC/literal service: the operation name wraps the parameters, which are plain typed parts. -->
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="urn:example:weather"
+             xmlns:xs="http://www.w3.org/2001/XMLSchema"
+             targetNamespace="urn:example:weather">
+  <message name="GetTemperatureIn">
+    <part name="city" type="xs:string"/>
+    <part name="on" type="xs:date"/>
+  </message>
+  <message name="GetTemperatureOut">
+    <part name="celsius" type="xs:double"/>
+  </message>
+  <message name="IsRainingIn"><part name="city" type="xs:string"/></message>
+  <message name="IsRainingOut"><part name="raining" type="xs:boolean"/></message>
+  <portType name="WeatherPortType">
+    <operation name="GetTemperature"><input message="tns:GetTemperatureIn"/><output message="tns:GetTemperatureOut"/></operation>
+    <operation name="IsRaining"><input message="tns:IsRainingIn"/><output message="tns:IsRainingOut"/></operation>
+  </portType>
+  <binding name="WeatherBinding" type="tns:WeatherPortType">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetTemperature">
+      <soap:operation soapAction="urn:example:weather/GetTemperature" style="rpc"/>
+      <input><soap:body use="literal" namespace="urn:example:weather"/></input>
+      <output><soap:body use="literal" namespace="urn:example:weather"/></output>
+    </operation>
+    <operation name="IsRaining">
+      <soap:operation soapAction="urn:example:weather/IsRaining" style="rpc"/>
+      <input><soap:body use="literal" namespace="urn:example:weather"/></input>
+      <output><soap:body use="literal" namespace="urn:example:weather"/></output>
+    </operation>
+  </binding>
+  <service name="Weather">
+    <port name="WeatherPort" binding="tns:WeatherBinding">
+      <soap:address location="http://localhost:8080/weather"/>
+    </port>
+  </service>
+</definitions>

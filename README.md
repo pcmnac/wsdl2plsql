@@ -97,7 +97,7 @@ names (`br.gov.serpro...`) come from the original work.
 
 ## Documentation
 
-[AGENTS.md](./AGENTS.md) (notes for coding agents), [docs/adr](./docs/adr/README.md) (decision records) and [CONTRIBUTING.md](./CONTRIBUTING.md).
+[examples/](./examples/README.md) (three WSDLs with the PL/SQL generated from each), [AGENTS.md](./AGENTS.md) (notes for coding agents), [docs/adr](./docs/adr/README.md) (decision records) and [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 

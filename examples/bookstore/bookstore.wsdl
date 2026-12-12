@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A document/literal service (each response has a single child, which becomes the function's return value) with the shapes real WSDLs have: a restricted simple type, nested complex types, repeating
+     elements (arrays), optional elements, dates, decimals, booleans and binary data. -->
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="urn:example:bookstore"
+             xmlns:xs="http://www.w3.org/2001/XMLSchema"
+             targetNamespace="urn:example:bookstore">
+  <types>
+    <xs:schema targetNamespace="urn:example:bookstore" elementFormDefault="qualified">
+      <xs:simpleType name="Isbn">
+        <xs:restriction base="xs:string">
+          <xs:maxLength value="13"/>
+        </xs:restriction>
+      </xs:simpleType>
+
+      <xs:complexType name="Book">
+        <xs:sequence>
+          <xs:element name="isbn" type="tns:Isbn"/>
+          <xs:element name="title" type="xs:string"/>
+          <xs:element name="author" type="xs:string" maxOccurs="unbounded"/>
+          <xs:element name="price" type="xs:decimal"/>
+          <xs:element name="published" type="xs:date"/>
+          <xs:element name="inStock" type="xs:boolean"/>
+          <xs:element name="cover" type="xs:base64Binary" minOccurs="0"/>
+        </xs:sequence>
+      </xs:complexType>
+
+      <xs:complexType name="GetBookRequest">
+        <xs:sequence><xs:element name="isbn" type="tns:Isbn"/></xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="GetBookResponse">
+        <xs:sequence><xs:element name="book" type="tns:Book"/></xs:sequence>
+      </xs:complexType>
+
+      <xs:complexType name="SearchBooksRequest">
+        <xs:sequence>
+          <xs:element name="query" type="xs:string"/>
+          <xs:element name="maxResults" type="xs:int"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="SearchBooksResponse">
+        <xs:sequence><xs:element name="book" type="tns:Book" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+      </xs:complexType>
+
+      <xs:complexType name="OrderLine">
+        <xs:sequence>
+          <xs:element name="isbn" type="tns:Isbn"/>
+          <xs:element name="quantity" type="xs:int"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="PlaceOrderRequest">
+        <xs:sequence>
+          <xs:element name="customer" type="xs:string"/>
+          <xs:element name="line" type="tns:OrderLine" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="PlaceOrderResponse">
+        <xs:sequence><xs:element name="orderId" type="xs:string"/></xs:sequence>
+      </xs:complexType>
+
+      <xs:element name="GetBook" type="tns:GetBookRequest"/>
+      <xs:element name="GetBookResult" type="tns:GetBookResponse"/>
+      <xs:element name="SearchBooks" type="tns:SearchBooksRequest"/>
+      <xs:element name="SearchBooksResult" type="tns:SearchBooksResponse"/>
+      <xs:element name="PlaceOrder" type="tns:PlaceOrderRequest"/>
+      <xs:element name="PlaceOrderResult" type="tns:PlaceOrderResponse"/>
+    </xs:schema>
+  </types>
+
+  <message name="GetBookIn"><part name="parameters" element="tns:GetBook"/></message>
+  <message name="GetBookOut"><part name="parameters" element="tns:GetBookResult"/></message>
+  <message name="SearchBooksIn"><part name="parameters" element="tns:SearchBooks"/></message>
+  <message name="SearchBooksOut"><part name="parameters" element="tns:SearchBooksResult"/></message>
+  <message name="PlaceOrderIn"><part name="parameters" element="tns:PlaceOrder"/></message>
+  <message name="PlaceOrderOut"><part name="parameters" element="tns:PlaceOrderResult"/></message>
+
+  <portType name="BookstorePortType">
+    <operation name="GetBook"><input message="tns:GetBookIn"/><output message="tns:GetBookOut"/></operation>
+    <operation name="SearchBooks"><input message="tns:SearchBooksIn"/><output message="tns:SearchBooksOut"/></operation>
+    <operation name="PlaceOrder"><input message="tns:PlaceOrderIn"/><output message="tns:PlaceOrderOut"/></operation>
+  </portType>
+
+  <binding name="BookstoreBinding" type="tns:BookstorePortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetBook">
+      <soap:operation soapAction="urn:example:bookstore/GetBook" style="document"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="SearchBooks">
+      <soap:operation soapAction="urn:example:bookstore/SearchBooks" style="document"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="PlaceOrder">
+      <soap:operation soapAction="urn:example:bookstore/PlaceOrder" style="document"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="Bookstore">
+    <port name="BookstorePort" binding="tns:BookstoreBinding">
+      <soap:address location="https://books.example.com/soap"/>
+    </port>
+  </service>
+</definitions>
