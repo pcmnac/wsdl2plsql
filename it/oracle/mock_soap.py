@@ -8,8 +8,10 @@ about what a real server would check: the envelope namespace must match the medi
 needs a SOAPAction header and SOAP 1.2 carries the action in the media type. A request with a = -1
 is answered with a SOAP fault in the matching version.
 """
+import base64
 import re
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 NS11 = "http://schemas.xmlsoap.org/soap/envelope/"
@@ -26,6 +28,7 @@ def envelope(ns, body):
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    timeout = 10  # a request whose Content-Length is wrong must not hang the server
 
     def log_message(self, fmt, *args):
         sys.stderr.write("mock-soap: " + (fmt % args) + "\n")
@@ -80,6 +83,17 @@ class Handler(BaseHTTPRequestHandler):
             lines = re.findall(r"<tns:line[ >].*?</tns:line>", text)
             if not customer or not shipping or len(lines) != 2:
                 return self.reply(400, "text/plain", "customer, shipping and two lines are required")
+            who = customer.group(1)
+            if who == "needs-auth":
+                expected = "Basic " + base64.b64encode(b"svc:s3cret").decode()
+                if self.headers.get("Authorization") != expected:
+                    return self.reply(401, "text/plain", "credentials required")
+            if who == "needs-key" and self.headers.get("X-Api-Key") != "k-123":
+                return self.reply(403, "text/plain", "api key required")
+            if who == "unavailable":
+                return self.reply(503, ctype_out, envelope(ns, ""))
+            if who == "slow":
+                time.sleep(3)
             if not lines[0].startswith('<tns:line gift="true">') or lines[1].startswith("<tns:line "):
                 return self.reply(400, "text/plain", "gift attribute expected on the first line only")
             result = (

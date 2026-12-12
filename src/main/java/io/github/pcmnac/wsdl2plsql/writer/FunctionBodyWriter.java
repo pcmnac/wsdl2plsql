@@ -344,6 +344,20 @@ public class FunctionBodyWriter extends BaseWriter {
     // END IF;
     body.l(INDENT + 1, "%s %s;\n", ke.end(), ke.ifKey());
 
+    // A 4xx/5xx answer that is not a SOAP fault must not be read as an empty result.
+    body.l(
+        INDENT + 1,
+        "%s %s NOT BETWEEN 200 AND 299 %s",
+        ke.ifKey(),
+        varResponseStatus.name(),
+        ke.then());
+    body.l(
+        INDENT + 2,
+        "raise_application_error(%s, 'HTTP request failed with status ' || %s);",
+        getContext().getSoapFaultException().getNumber(),
+        varResponseStatus.name());
+    body.l(INDENT + 1, "%s %s;\n", ke.end(), ke.ifKey());
+
     if (function.getOutputHeader() != null) {
       // responseHeader = response.extract("/envelope/header/*/")
       body.l(

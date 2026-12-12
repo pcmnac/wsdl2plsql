@@ -1,6 +1,47 @@
 CREATE OR REPLACE PACKAGE BODY pk_calc AS
 
 
+    -- Client configuration, kept per session (see the specification).
+    g_timeout       PLS_INTEGER := 60;
+    g_auth_user     VARCHAR2(512);
+    g_auth_password VARCHAR2(512);
+
+    TYPE tp_header_map IS TABLE OF VARCHAR2(4000) INDEX BY VARCHAR2(256);
+    g_headers       tp_header_map;
+
+    PROCEDURE pr_set_timeout(wp_seconds IN INTEGER)
+    IS
+    BEGIN
+        g_timeout := wp_seconds;
+    END pr_set_timeout;
+
+    PROCEDURE pr_set_basic_auth(wp_user IN VARCHAR2, wp_password IN VARCHAR2)
+    IS
+    BEGIN
+        g_auth_user := wp_user;
+        g_auth_password := wp_password;
+    END pr_set_basic_auth;
+
+    PROCEDURE pr_set_wallet(wp_path IN VARCHAR2, wp_password IN VARCHAR2 DEFAULT NULL)
+    IS
+    BEGIN
+        utl_http.set_wallet(wp_path, wp_password);
+    END pr_set_wallet;
+
+    PROCEDURE pr_set_header(wp_name IN VARCHAR2, wp_value IN VARCHAR2)
+    IS
+    BEGIN
+        g_headers(wp_name) := wp_value;
+    END pr_set_header;
+
+    PROCEDURE pr_clear_headers
+    IS
+    BEGIN
+        g_headers.DELETE;
+        g_auth_user := NULL;
+        g_auth_password := NULL;
+    END pr_clear_headers;
+
     PROCEDURE pr_post
     (
         wp_url IN VARCHAR2,
@@ -18,18 +59,34 @@ CREATE OR REPLACE PACKAGE BODY pk_calc AS
         wl_length   NUMBER;
         wl_index    NUMBER;
         wl_dbms_max NUMBER := 10000;
+        wl_header_name VARCHAR2(256);
     BEGIN
 
         wl_index := 1;
-        wl_length := NVL(length(wp_data), 0);
+        -- Content-Length counts bytes, not characters: the body is sent as UTF-8.
+        wl_length := 0;
+        FOR wl_i IN 0 .. CEIL(NVL(length(wp_data), 0) / 4000) - 1 LOOP
+            wl_length := wl_length + utl_raw.length(utl_i18n.string_to_raw(substr(wp_data, wl_i * 4000 + 1, 4000), 'AL32UTF8'));
+        END LOOP;
 
         -- configure HTTP
         utl_http.set_response_error_check(enable => FALSE);
         utl_http.set_detailed_excp_support(enable => FALSE);
+        utl_http.set_transfer_timeout(g_timeout);
+        utl_http.set_body_charset('UTF-8');
 
         -- send request
         wl_request := utl_http.begin_request(wp_url, 'POST','HTTP/1.1');
-        utl_http.set_header(wl_request, 'Content-Type', 'text/xml');
+
+        IF g_auth_user IS NOT NULL THEN
+            utl_http.set_authentication(wl_request, g_auth_user, g_auth_password, 'Basic', FALSE);
+        END IF;
+        wl_header_name := g_headers.FIRST;
+        WHILE wl_header_name IS NOT NULL LOOP
+            utl_http.set_header(wl_request, wl_header_name, g_headers(wl_header_name));
+            wl_header_name := g_headers.NEXT(wl_header_name);
+        END LOOP;
+        utl_http.set_header(wl_request, 'Content-Type', 'text/xml; charset=utf-8');
         utl_http.set_header(wl_request, 'Content-Length', wl_length);
 
         IF wp_soap_action IS NOT NULL THEN
@@ -58,6 +115,12 @@ CREATE OR REPLACE PACKAGE BODY pk_calc AS
 
         wp_response_body := wl_buffer;
 
+    EXCEPTION
+        WHEN OTHERS THEN
+            -- do not leave the connection open when the call fails half way
+            BEGIN utl_http.end_response(wl_response); EXCEPTION WHEN OTHERS THEN NULL; END;
+            BEGIN utl_http.end_request(wl_request); EXCEPTION WHEN OTHERS THEN NULL; END;
+            RAISE;
     END pr_post;
 
     FUNCTION fc_to_date(
@@ -223,6 +286,10 @@ CREATE OR REPLACE PACKAGE BODY pk_calc AS
 
             raise_application_error(-20001, dbms_lob.substr(ex_soap_fault.m_faultstring, 2000, 1));
 
+        END IF;
+
+        IF wl_response_status NOT BETWEEN 200 AND 299 THEN
+            raise_application_error(-20001, 'HTTP request failed with status ' || wl_response_status);
         END IF;
 
         wl_response_body := wl_response.extract('/SOAP-ENV:Envelope/SOAP-ENV:Body/*/child::node()', wl_ns_map);

@@ -57,5 +57,22 @@ CREATE OR REPLACE PACKAGE pk_calculator AS
     )
     RETURN INTEGER;
 
+    -- CLIENT CONFIGURATION (applies to the session, for every function of this package)
+
+    -- Seconds to wait for the server; default 60.
+    PROCEDURE pr_set_timeout(wp_seconds IN INTEGER);
+
+    -- HTTP Basic authentication for the following calls; pr_clear_headers removes it.
+    PROCEDURE pr_set_basic_auth(wp_user IN VARCHAR2, wp_password IN VARCHAR2);
+
+    -- Oracle wallet with the certificates for https:// (UTL_HTTP.SET_WALLET).
+    PROCEDURE pr_set_wallet(wp_path IN VARCHAR2, wp_password IN VARCHAR2 DEFAULT NULL);
+
+    -- Extra HTTP header sent with every call, for example an API key.
+    PROCEDURE pr_set_header(wp_name IN VARCHAR2, wp_value IN VARCHAR2);
+
+    -- Forgets the extra headers and the Basic credentials.
+    PROCEDURE pr_clear_headers;
+
 END pk_calculator;
 /

@@ -12,12 +12,12 @@ The generated package is a starting point, not a hardened client. This page says
 
 ## What you must provide
 
-- **HTTPS needs a wallet.** The code only calls `utl_http.begin_request` and never `utl_http.set_wallet`. For `https://` services
-  set the wallet in the session before the call, for example `utl_http.set_wallet('file:/path/to/wallet', NULL)`, and keep the wallet
-  password out of source code. Plain `http://` is unencrypted.
-- **Authentication.** No `Authorization` header is sent and no user or password is stored. Add authentication outside the generated
-  package (for example `utl_http.set_authentication` with a secret read from a protected store). Do not paste secrets into the
-  WSDL or the generated files.
+- **HTTPS needs a wallet.** Call `pk_x.pr_set_wallet('file:/path/to/wallet', wallet_password)` once in the session before the first
+  call to an `https://` service, and keep the wallet password out of source code. Plain `http://` is unencrypted.
+- **Authentication.** Nothing is stored in the generated code. For HTTP Basic call `pk_x.pr_set_basic_auth(user, password)` with a
+  secret read from a protected store, and for API keys or tokens `pk_x.pr_set_header('X-Api-Key', value)`; `pk_x.pr_clear_headers`
+  forgets both. The settings live in package state, so they apply to every call of the session: clear them when you are done. Do
+  not paste secrets into the WSDL or the generated files.
 - **Network access control.** `wp_url` is a function parameter. If your application lets users choose it, they choose where the
   database connects. Keep it fixed or validate it, and restrict reachable hosts with the Oracle network ACL
   (`DBMS_NETWORK_ACL_ADMIN`).
