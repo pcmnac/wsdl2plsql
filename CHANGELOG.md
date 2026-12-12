@@ -5,6 +5,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- An operation with `use="encoded"` (rpc/encoded) is refused with a message, or skipped with `--lenient`. Before, the tool generated literal XML that the server would reject.
+
 ### Added
 - `xs:group` references (named groups) are expanded in place, in a type or as the whole content of a message element. The `minOccurs` of the reference itself is not exposed by the schema library, so a group is treated as present.
 - `totalDigits` and `fractionDigits` facets on numeric types become input checks.

@@ -10,6 +10,7 @@ description: "Frequently asked questions and the exact limitations: supported Or
   element itself (including simple content) and repeating groups. The error names the element or type, so nothing is dropped silently.
 - **Not supported at all:** WS-Security (UsernameToken, signatures, encryption) and MTOM/SwA attachments. What the client offers is HTTP Basic
   authentication, extra HTTP headers (for example an API key) and TLS through an Oracle wallet; see [Security](security.md).
+- **SOAP encoding (`use="encoded"`, typically `rpc/encoded`) is not supported.** It is not literal XML, so a request built from the schema would be refused by the server. An operation that uses it stops generation with a message; with `--lenient` it is skipped with a warning. Services that still publish `rpc/encoded` (some older Axis 1 and PHP services) need a literal binding.
 - **Supported XSD types** are the ones in the [mapping table](concepts.md#type-mapping); anything else stops generation with
   `Unsupported type`.
 - **Some facets are left to the server.** `whiteSpace`, range facets on dates, and patterns that use constructs Oracle regular expressions lack (`\p{…}`, `\i`, `\c`, character class subtraction) are not checked in PL/SQL. The generator logs a warning for each.

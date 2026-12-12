@@ -386,4 +386,24 @@ class SchemaConstructsTest {
         .isInstanceOf(ParsingException.class)
         .hasMessageContaining("simple content");
   }
+
+  private static String encodedWsdl() {
+    return wsdl("", "<xs:sequence><xs:element name=\"a\" type=\"xs:int\"/></xs:sequence>")
+        .replace(
+            "<soap:body use=\"literal\"/>", "<soap:body use=\"encoded\" namespace=\"urn:p\"/>");
+  }
+
+  @Test
+  void anEncodedOperationIsRejectedBecauseTheServerWouldRefuseLiteralXml(@TempDir Path dir) {
+    assertThatThrownBy(() -> generate(encodedWsdl(), false, dir))
+        .isInstanceOf(ParsingException.class)
+        .hasMessageContaining("use=\"encoded\"");
+  }
+
+  @Test
+  void leniencySkipsAnEncodedOperation(@TempDir Path dir) throws IOException {
+    String body = generate(encodedWsdl(), true, dir);
+
+    assertThat(body).doesNotContain("fc_op");
+  }
 }
