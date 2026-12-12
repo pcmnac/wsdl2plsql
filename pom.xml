@@ -3,7 +3,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>br.gov.serpro</groupId>
+  <groupId>io.github.pcmnac</groupId>
   <artifactId>wsdl2plsql</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   <packaging>jar</packaging>
@@ -179,7 +179,7 @@
           <appendAssemblyId>false</appendAssemblyId>
           <archive>
             <manifest>
-              <mainClass>br.gov.serpro.wsdl2pl.wsdl2plsql</mainClass>
+              <mainClass>io.github.pcmnac.wsdl2plsql.wsdl2plsql</mainClass>
             </manifest>
           </archive>
           <descriptorRefs>

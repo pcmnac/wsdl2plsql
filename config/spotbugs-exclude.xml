@@ -8,13 +8,13 @@
     <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,MS_EXPOSE_REP,CT_CONSTRUCTOR_THROW"/>
   </Match>
   <!-- Legacy naming kept on purpose: the entry point is the class wsdl2plsql (documented in the
-       README) and br.gov.serpro.wsdl2pl.type.Exception is part of the model package. -->
+       README) and io.github.pcmnac.wsdl2plsql.type.Exception is part of the model package. -->
   <Match>
     <Bug pattern="NM_CLASS_NAMING_CONVENTION,NM_CLASS_NOT_EXCEPTION"/>
   </Match>
   <!-- Deliberate catch-all at the CLI boundary: any failure becomes an error message. -->
   <Match>
-    <Class name="br.gov.serpro.wsdl2pl.wsdl2plsql"/>
+    <Class name="io.github.pcmnac.wsdl2plsql.wsdl2plsql"/>
     <Bug pattern="REC_CATCH_EXCEPTION"/>
   </Match>
   <!-- Known legacy findings, behavior left untouched and listed in the pull request:
