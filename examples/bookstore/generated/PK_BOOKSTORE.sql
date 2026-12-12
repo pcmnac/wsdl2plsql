@@ -282,6 +282,18 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
             wl_result.m_cover := (decode_base64(dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode)));
         END IF;
 
+        -- extract attribute id
+        wl_temp_node := wl_response_body.extract('/tns:book/@id', wl_ns_map);
+        IF wl_temp_node IS NOT NULL THEN
+            wl_result.m_attr_id := dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode);
+        END IF;
+
+        -- extract attribute rating
+        wl_temp_node := wl_response_body.extract('/tns:book/@rating', wl_ns_map);
+        IF wl_temp_node IS NOT NULL THEN
+            wl_result.m_attr_rating := (TO_NUMBER(dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode)));
+        END IF;
+
         RETURN wl_result;
     END fc_get_book;
 
@@ -415,6 +427,18 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
                 IF wl_temp_node IS NOT NULL THEN
                     wl_result(i2).m_cover := (decode_base64(dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode)));
                 END IF;
+
+                -- extract attribute id
+                wl_temp_node := wl_response_body.extract('/tns:book[' || i2 || ']/@id', wl_ns_map);
+                IF wl_temp_node IS NOT NULL THEN
+                    wl_result(i2).m_attr_id := dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode);
+                END IF;
+
+                -- extract attribute rating
+                wl_temp_node := wl_response_body.extract('/tns:book[' || i2 || ']/@rating', wl_ns_map);
+                IF wl_temp_node IS NOT NULL THEN
+                    wl_result(i2).m_attr_rating := (TO_NUMBER(dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode)));
+                END IF;
                 i2 := i2 + 1;
             END LOOP;
         END;
@@ -462,7 +486,7 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
                         FOR i6 IN wp_line.FIRST..wp_line.LAST LOOP
                                 wl_request := wl_request ||
 
-                                '<tns:line>' || 
+                                '<tns:line' || CASE WHEN wp_line(i6).m_attr_gift IS NOT NULL THEN ' gift="' || (CASE wp_line(i6).m_attr_gift WHEN true THEN 'true' ELSE 'false' END) || '"' END || '>' || 
                                     '<tns:isbn>' || (dbms_xmlgen.convert(wp_line(i6).m_isbn, dbms_xmlgen.entity_encode)) || '</tns:isbn>' || 
                                     '<tns:quantity>' || wp_line(i6).m_quantity || '</tns:quantity>' || 
                                 '</tns:line>' ||

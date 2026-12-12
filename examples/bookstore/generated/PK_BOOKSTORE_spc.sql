@@ -31,7 +31,9 @@ CREATE OR REPLACE PACKAGE pk_bookstore AS
         -- {urn:example:bookstore}isbn
         m_isbn CLOB,
         -- {urn:example:bookstore}quantity
-        m_quantity INTEGER
+        m_quantity INTEGER,
+        -- @gift
+        m_attr_gift BOOLEAN
     );
 
     -- array of {urn:example:bookstore}OrderLine
@@ -52,7 +54,11 @@ CREATE OR REPLACE PACKAGE pk_bookstore AS
         -- {urn:example:bookstore}inStock
         m_in_stock BOOLEAN,
         -- {urn:example:bookstore}cover
-        m_cover BLOB
+        m_cover BLOB,
+        -- @id
+        m_attr_id CLOB,
+        -- @rating
+        m_attr_rating INTEGER
     );
 
     -- {urn:example:bookstore}PlaceOrderResponse

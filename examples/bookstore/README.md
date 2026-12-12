@@ -8,6 +8,8 @@ It exercises most of the type mapping:
 - a simple type with a facet (`Isbn`, max length 13) and an enumeration (`Shipping`), which the generated code validates before sending
 - `decimal`, `date`, `boolean` and optional `base64Binary` fields
 - a nested record in a request (`OrderLine`)
+- XML attributes (`Book/@id`, `Book/@rating`, `OrderLine/@gift`), which become fields named `m_attr_<name>`: written into the opening tag
+  when not `NULL`, and read back from responses
 
 ```bash
 java -jar target/wsdl2plsql.jar -i examples/bookstore/bookstore.wsdl -n pk_bookstore -o out

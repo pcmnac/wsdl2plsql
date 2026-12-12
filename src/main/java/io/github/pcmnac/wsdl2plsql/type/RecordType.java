@@ -25,6 +25,28 @@ public class RecordType extends Type {
     return complexType;
   }
 
+  /** The fields that are child elements (everything but the attributes). */
+  public List<Field> getElementMembers() {
+    List<Field> result = new ArrayList<Field>();
+    for (Field field : members) {
+      if (!field.getElement().isAttribute()) {
+        result.add(field);
+      }
+    }
+    return result;
+  }
+
+  /** The fields that are XML attributes of the record's element. */
+  public List<Field> getAttributeMembers() {
+    List<Field> result = new ArrayList<Field>();
+    for (Field field : members) {
+      if (field.getElement().isAttribute()) {
+        result.add(field);
+      }
+    }
+    return result;
+  }
+
   public List<Field> getMembers() {
     return members;
   }

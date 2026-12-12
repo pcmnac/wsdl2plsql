@@ -64,12 +64,24 @@ class Handler(BaseHTTPRequestHandler):
 
         ctype_out = "application/soap+xml; charset=utf-8" if version == "1.2" else "text/xml; charset=utf-8"
 
+        if action == "urn:example:bookstore/GetBook":
+            result = (
+                '<tns:GetBookResult xmlns:tns="urn:example:bookstore">'
+                '<tns:book id="bk-7" rating="5">'
+                "<tns:isbn>9780131103627</tns:isbn><tns:title>The C Programming Language</tns:title>"
+                "<tns:author>Kernighan</tns:author><tns:author>Ritchie</tns:author>"
+                "<tns:price>12.5</tns:price><tns:published>1988-04-01</tns:published><tns:inStock>true</tns:inStock>"
+                "</tns:book></tns:GetBookResult>"
+            )
+            return self.reply(200, ctype_out, envelope(ns, result))
         if action == "urn:example:bookstore/PlaceOrder":
             customer = re.search(r"<tns:customer>(.*?)</tns:customer>", text)
             shipping = re.search(r"<tns:shipping>(.*?)</tns:shipping>", text)
             lines = re.findall(r"<tns:line>.*?</tns:line>", text)
             if not customer or not shipping or len(lines) != 2:
                 return self.reply(400, "text/plain", "customer, shipping and two lines are required")
+            if not lines[0].startswith('<tns:line gift="true">') or lines[1].startswith("<tns:line "):
+                return self.reply(400, "text/plain", "gift attribute expected on the first line only")
             result = (
                 '<tns:PlaceOrderResult xmlns:tns="urn:example:bookstore">'
                 f"<tns:orderId>ORD-{customer.group(1)}-{shipping.group(1)}</tns:orderId>"

@@ -12,6 +12,8 @@ public class ElementInfo {
 
   private boolean optional;
 
+  private boolean attribute;
+
   public ElementInfo(String name) {
     this(name, null);
   }
@@ -62,6 +64,15 @@ public class ElementInfo {
 
   public void setNamespace(String namespace) {
     this.namespace = namespace;
+  }
+
+  /** True for an XML attribute of the owning element rather than a child element. */
+  public boolean isAttribute() {
+    return attribute;
+  }
+
+  public void setAttribute(boolean attribute) {
+    this.attribute = attribute;
   }
 
   public boolean isOptional() {

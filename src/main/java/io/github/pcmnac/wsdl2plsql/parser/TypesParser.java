@@ -281,6 +281,55 @@ public class TypesParser {
       recordType.getMembers().add(field);
     }
 
+    // XML attributes become fields too (named m_attr_<name>), written into the opening tag.
+    for (com.predic8.schema.Attribute attribute : ContentModel.attributesOf(complexType)) {
+      if (attribute.getRef() != null || attribute.getName() == null) {
+        context.unsupported(
+            "attribute reference '"
+                + attribute.getRef()
+                + "' of complex type '"
+                + complexType.getName()
+                + "' is not supported.");
+        continue;
+      }
+
+      ITypeDef attributeType;
+      QName type = attribute.getType();
+      if (type == null) {
+        if (attribute.getSimpleType() != null) {
+          context.unsupported(
+              "attribute '"
+                  + attribute.getName()
+                  + "' of complex type '"
+                  + complexType.getName()
+                  + "' has an inline type; give it a named type.");
+          continue;
+        }
+        attributeType = new XsdTypeDef(context, new QName(K.Uri.XML_SCHEMA, "string"));
+      } else if (U.isNativeSchemaType(type)) {
+        attributeType = new XsdTypeDef(context, type);
+      } else if (context.containsSimpleType(type)) {
+        attributeType = new SimpleTypeDef(context, context.getSimpleType(type));
+      } else {
+        context.unsupported(
+            "attribute '"
+                + attribute.getName()
+                + "' of complex type '"
+                + complexType.getName()
+                + "' has type '"
+                + type
+                + "', which is not a simple type.");
+        continue;
+      }
+
+      ElementInfo attributeInfo = new ElementInfo(attribute.getName());
+      attributeInfo.setAttribute(true);
+      attributeInfo.setOptional(true);
+      Field field = new Field(context, recordType, attributeInfo);
+      field.setType(attributeType);
+      recordType.getMembers().add(field);
+    }
+
     // context.getPlTypes().add(recordType);
     context.registerCustomType(recordType);
   }

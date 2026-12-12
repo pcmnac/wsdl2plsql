@@ -24,6 +24,8 @@
           <xs:element name="inStock" type="xs:boolean"/>
           <xs:element name="cover" type="xs:base64Binary" minOccurs="0"/>
         </xs:sequence>
+        <xs:attribute name="id" type="xs:string"/>
+        <xs:attribute name="rating" type="xs:int"/>
       </xs:complexType>
 
       <xs:complexType name="GetBookRequest">
@@ -48,6 +50,7 @@
           <xs:element name="isbn" type="tns:Isbn"/>
           <xs:element name="quantity" type="xs:int"/>
         </xs:sequence>
+        <xs:attribute name="gift" type="xs:boolean"/>
       </xs:complexType>
       <xs:simpleType name="Shipping">
         <xs:restriction base="xs:string">

@@ -2,8 +2,8 @@
 
 ## Limitations
 
-- **Constructs rejected with an error** (use `--lenient` to skip them): `xs:any`, `xs:attribute` and attribute groups, `xs:group`
-  references, simple content and repeating groups. The error names the element or type, so nothing is dropped silently.
+- **Constructs rejected with an error** (use `--lenient` to skip them): `xs:any`, attribute references and attributes of the message
+  element itself, `xs:group` references, simple content and repeating groups. The error names the element or type, so nothing is dropped silently.
 - **Supported XSD types** are the ones in the [mapping table](concepts.md#type-mapping); anything else stops generation with
   `Unsupported type`.
 - **Only enumeration facets are enforced.** Length, pattern and range restrictions map to the base type with no check.

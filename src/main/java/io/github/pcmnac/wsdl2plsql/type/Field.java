@@ -39,12 +39,19 @@ public class Field extends DerivedSymbol {
     return U.toPlIdentifier(
         getContext()
             .getSymbolNameEmitter()
-            .field(prefix, getElement().getName(), getType(), getOwner().getId()),
+            .field(
+                prefix,
+                (getElement().isAttribute() ? "attr_" : "") + getElement().getName(),
+                getType(),
+                getOwner().getId()),
         null,
         getOwner().getId());
   }
 
   public String comments() {
+    if (getElement().isAttribute()) {
+      return "@" + getElement().getName();
+    }
     return new QName(
             getElement().getNamespace(),
             getElement().getName(),

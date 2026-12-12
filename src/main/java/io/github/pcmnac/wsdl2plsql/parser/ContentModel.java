@@ -37,8 +37,28 @@ final class ContentModel {
   static List<Particle> elementsOf(Context context, ComplexType type) {
     List<Particle> particles = new ArrayList<>();
     collect(context, type, particles);
-    reportAttributes(context, type);
     return particles;
+  }
+
+  /** The attributes of a complex type, own and inherited by extension. */
+  static List<Attribute> attributesOf(ComplexType type) {
+    List<Attribute> attributes = type.getAllAttributes();
+    return attributes != null ? attributes : List.of();
+  }
+
+  /**
+   * For places that cannot carry attributes (the body of a request or response itself): rejects the
+   * type when it declares any.
+   */
+  static void rejectAttributes(Context context, ComplexType type) {
+    for (Attribute attribute : attributesOf(type)) {
+      context.unsupported(
+          "attribute '"
+              + attribute.getName()
+              + "' of "
+              + describe(type)
+              + " is not supported on the message element itself.");
+    }
   }
 
   private static void collect(Context context, ComplexType type, List<Particle> out) {
@@ -95,16 +115,6 @@ final class ContentModel {
   private static boolean repeats(ModelGroup group) {
     String max = String.valueOf(group.getMaxOccurs());
     return "unbounded".equals(max) || (!max.isEmpty() && Integer.parseInt(max) > 1);
-  }
-
-  private static void reportAttributes(Context context, ComplexType type) {
-    List<Attribute> attributes = type.getAllAttributes();
-    if (attributes != null) {
-      for (Attribute attribute : attributes) {
-        context.unsupported(
-            "attribute '" + attribute.getName() + "' of " + describe(type) + " is not supported.");
-      }
-    }
   }
 
   private static ComplexType findBase(Context context, QName baseQName) {

@@ -89,32 +89,54 @@ class SchemaConstructsTest {
     assertThat(dir.resolve("out/PK_T.sql")).doesNotExist();
   }
 
+  private static final String TYPE_WITH_ATTRIBUTES =
+      "<xs:complexType name=\"T\"><xs:sequence><xs:element name=\"v\" type=\"xs:int\"/></xs:sequence>"
+          + "<xs:attribute name=\"id\" type=\"xs:string\"/><xs:attribute name=\"n\" type=\"xs:int\"/></xs:complexType>";
+
   @Test
-  void anAttributeIsRejectedWithItsName(@TempDir Path dir) {
-    String schema =
-        "<xs:complexType name=\"T\"><xs:sequence><xs:element name=\"v\" type=\"xs:int\"/></xs:sequence><xs:attribute name=\"id\" type=\"xs:string\"/></xs:complexType>";
+  void attributesBecomeFieldsAndAreWrittenIntoTheOpeningTagWhenSet(@TempDir Path dir)
+      throws IOException {
+    String body =
+        generate(
+            wsdl(
+                TYPE_WITH_ATTRIBUTES,
+                "<xs:sequence><xs:element name=\"t\" type=\"tns:T\"/></xs:sequence>"),
+            false,
+            dir);
+    String spec = Files.readString(dir.resolve("out/PK_T_spc.sql"), StandardCharsets.UTF_8);
+
+    assertThat(spec).contains("m_attr_id CLOB").contains("m_attr_n INTEGER").contains("-- @id");
+    assertThat(body)
+        .contains("'<tns:t' || CASE WHEN wp_t.m_attr_id IS NOT NULL THEN ' id=\"'")
+        .contains("CASE WHEN wp_t.m_attr_n IS NOT NULL THEN ' n=\"'")
+        .contains("'</tns:t>'");
+  }
+
+  @Test
+  void anAttributeOnTheMessageElementItselfIsRejected(@TempDir Path dir) {
     assertThatThrownBy(() ->
             generate(
-                wsdl(schema, "<xs:sequence><xs:element name=\"t\" type=\"tns:T\"/></xs:sequence>"),
+                wsdl(
+                    "",
+                    "<xs:sequence><xs:element name=\"a\" type=\"xs:int\"/></xs:sequence><xs:attribute name=\"flag\" type=\"xs:string\"/>"),
                 false,
                 dir))
         .rootCause()
         .isInstanceOf(ParsingException.class)
-        .hasMessageContaining("attribute 'id'")
-        .hasMessageContaining("complex type 'T'");
+        .hasMessageContaining("attribute 'flag'")
+        .hasMessageContaining("message element");
   }
 
   @Test
   void lenientModeGeneratesWithoutTheUnsupportedConstruct(@TempDir Path dir) throws IOException {
-    String schema =
-        "<xs:complexType name=\"T\"><xs:sequence><xs:element name=\"v\" type=\"xs:int\"/></xs:sequence><xs:attribute name=\"id\" type=\"xs:string\"/></xs:complexType>";
     String body =
         generate(
-            wsdl(schema, "<xs:sequence><xs:element name=\"t\" type=\"tns:T\"/></xs:sequence>"),
+            wsdl(
+                "", "<xs:sequence><xs:element name=\"a\" type=\"xs:int\"/><xs:any/></xs:sequence>"),
             true,
             dir);
 
-    assertThat(body).contains("wp_t.m_v").doesNotContain("id=");
+    assertThat(body).contains("wp_a");
   }
 
   @Test

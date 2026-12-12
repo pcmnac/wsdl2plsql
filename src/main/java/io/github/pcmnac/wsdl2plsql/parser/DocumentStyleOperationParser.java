@@ -27,6 +27,7 @@ public class DocumentStyleOperationParser extends OperationParser {
   private List<Parameter> extractParameters(ComplexType message, Function function) {
     List<Parameter> parameters = new ArrayList<Parameter>();
 
+    ContentModel.rejectAttributes(getContext(), message);
     {
       for (ContentModel.Particle particle : ContentModel.elementsOf(getContext(), message)) {
         Element element = getContext().findElement(particle.element());

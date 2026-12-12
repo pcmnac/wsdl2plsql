@@ -43,7 +43,7 @@ instead of silently generating the other version. Only the ports of the chosen v
 
 ## Unsupported constructs: `-l`
 
-Some schema constructs have no PL/SQL representation yet: `xs:any` wildcards, `xs:attribute`, `xs:group` references, simple content
+Some schema constructs have no PL/SQL representation yet: `xs:any` wildcards, attribute references, `xs:group` references, simple content
 (text with attributes) and repeating groups. By default the generator **stops with an error that names the construct**, because
 generating anyway would produce a request that silently lacks it:
 

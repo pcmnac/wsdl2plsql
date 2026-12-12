@@ -33,6 +33,8 @@ BEGIN
         dbms_output.put_line('    m_published: ' || (TO_CHAR(wl_result.m_published, 'YYYY-MM-DD')));
         dbms_output.put_line('    m_in_stock: ' || (CASE wl_result.m_in_stock WHEN true THEN 'true' ELSE 'false' END));
         dbms_output.put_line('    m_cover: ' || '<<BASE64 BINARY DATA (' || length(wl_result.m_cover) || ' bytes)>>');
+        dbms_output.put_line('    m_attr_id: ' || (dbms_xmlgen.convert(wl_result.m_attr_id, dbms_xmlgen.entity_encode)));
+        dbms_output.put_line('    m_attr_rating: ' || wl_result.m_attr_rating);
 
     EXCEPTION
 
@@ -92,6 +94,8 @@ BEGIN
             dbms_output.put_line('        m_published: ' || (TO_CHAR(wl_result(i2).m_published, 'YYYY-MM-DD')));
             dbms_output.put_line('        m_in_stock: ' || (CASE wl_result(i2).m_in_stock WHEN true THEN 'true' ELSE 'false' END));
             dbms_output.put_line('        m_cover: ' || '<<BASE64 BINARY DATA (' || length(wl_result(i2).m_cover) || ' bytes)>>');
+            dbms_output.put_line('        m_attr_id: ' || (dbms_xmlgen.convert(wl_result(i2).m_attr_id, dbms_xmlgen.entity_encode)));
+            dbms_output.put_line('        m_attr_rating: ' || wl_result(i2).m_attr_rating);
 
         END LOOP;
 
@@ -139,6 +143,7 @@ BEGIN
             wl_line.EXTEND(1);
             wl_line(i2).m_isbn := 'abcdef';
             wl_line(i2).m_quantity := 1234567890;
+            wl_line(i2).m_attr_gift := true;
 
         END LOOP;
 
