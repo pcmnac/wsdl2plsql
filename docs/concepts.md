@@ -44,6 +44,8 @@ A simple type with facets gets an input validator: a value that breaks one raise
 Checked: `enumeration` (strings), `length`, `minLength`, `maxLength`, `pattern` (as `REGEXP_LIKE`, anchored as XSD requires) and
 `minInclusive`/`maxInclusive`/`minExclusive`/`maxExclusive` on numeric types. Facets that cannot be checked are listed in the FAQ.
 
+`xs:list` and `xs:union` simple types are sent as text (`CLOB`): for a list, pass the items separated by spaces.
+
 ## Faults and errors
 
 ```mermaid

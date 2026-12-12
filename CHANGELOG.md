@@ -15,6 +15,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Oracle integration tests in CI against a strict SOAP mock, a documentation site, examples and ADRs.
 
 - Input validation from the XSD facets `length`, `minLength`, `maxLength`, `pattern` and numeric ranges, besides `enumeration`.
+- `xs:list` and `xs:union` simple types (sent as text) instead of crashing the generator.
 
 ### Changed
 - Java package moved from `br.gov.serpro` to `io.github.pcmnac.wsdl2plsql`.

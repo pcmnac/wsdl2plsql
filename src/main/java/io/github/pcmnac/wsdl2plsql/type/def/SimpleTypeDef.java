@@ -15,10 +15,12 @@ import com.predic8.schema.restriction.facet.MinInclusiveFacet;
 import com.predic8.schema.restriction.facet.MinLengthFacet;
 import com.predic8.schema.restriction.facet.PatternFacet;
 import com.predic8.schema.restriction.facet.TotalDigitsFacet;
+import groovy.namespace.QName;
 import io.github.pcmnac.wsdl2plsql.Context;
 import io.github.pcmnac.wsdl2plsql.type.validation.FacetValidator;
 import io.github.pcmnac.wsdl2plsql.type.validation.InValidator;
 import io.github.pcmnac.wsdl2plsql.type.validation.InputValidator;
+import io.github.pcmnac.wsdl2plsql.util.K;
 import io.github.pcmnac.wsdl2plsql.util.U;
 import java.util.Set;
 
@@ -49,12 +51,16 @@ public class SimpleTypeDef extends XsdTypeDef {
   private XsdTypeDef baseType;
 
   public SimpleTypeDef(Context context, SimpleType simpleType) {
-    super(context, simpleType.getRestriction().getBase());
+    super(context, baseOf(simpleType));
 
-    baseType = new XsdTypeDef(context, simpleType.getRestriction().getBase());
+    baseType = new XsdTypeDef(context, baseOf(simpleType));
 
     BaseRestriction baseRestriction = simpleType.getRestriction();
-    boolean numeric = NUMERIC.contains(simpleType.getRestriction().getBase().getLocalPart());
+    if (baseRestriction == null) {
+      // xs:list and xs:union: sent as plain text (a list is its items separated by spaces).
+      return;
+    }
+    boolean numeric = NUMERIC.contains(baseOf(simpleType).getLocalPart());
 
     InValidator inValidator = null;
     for (Facet facet : baseRestriction.getFacets()) {
@@ -93,6 +99,12 @@ public class SimpleTypeDef extends XsdTypeDef {
     if (!validator.isEmpty()) {
       inputValidator = validator;
     }
+  }
+
+  private static QName baseOf(SimpleType simpleType) {
+    return simpleType.getRestriction() != null
+        ? simpleType.getRestriction().getBase()
+        : new QName(K.Uri.XML_SCHEMA, "string");
   }
 
   public InputValidator getInputValidator() {
