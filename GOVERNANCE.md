@@ -15,10 +15,13 @@ This page says how decisions are made so that contributors know what to expect.
 
 ## Compatibility
 
-- Versions follow [Semantic Versioning](https://semver.org/). Until 1.0.0 the command-line options and the shape of the generated
-  PL/SQL may change in minor versions; every such change is in the [CHANGELOG](CHANGELOG.md).
-- From 1.0.0, a change to an option or to the public signature of generated code (function, record and exception names, parameter
-  order) is a major version.
+- Versions follow [Semantic Versioning](https://semver.org/), from 1.0.0.
+- **Stable (a change is a major version):** the command-line options and their meaning; the names and signatures of generated code
+  (package, function, record, collection and exception names, parameter order and types) for a WSDL that generated before.
+- **Not stable (minor or patch):** the exact text of the generated PL/SQL bodies and comments, log messages, and the wording of error
+  messages. A WSDL that used to be refused may start to generate (a minor version); one that generated is not refused later without
+  a major version.
+- Every change to the generated code is in the [CHANGELOG](CHANGELOG.md).
 
 ## Security
 

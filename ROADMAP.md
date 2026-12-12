@@ -4,7 +4,7 @@ What is planned, in rough order. It is a statement of intent, not a promise; the
 
 ## Next
 
-- **First release (0.1.0):** jar with SHA-256, SBOM and provenance attestation from the release workflow.
+- **1.0.0 follow-up:** the release workflow reuses the jar for the container image (a first run hit the Maven Central rate limit).
 - **Distribution:** the container image on GHCR is built by the release workflow from the first tag; then a Homebrew tap, and Maven Central if there is demand for using the generator as a library.
 
 ## Later

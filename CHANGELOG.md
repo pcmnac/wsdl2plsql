@@ -5,9 +5,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-12
+## [1.0.0] - 2026-12-12
 
-First release.
+First release. From here on the compatibility policy in [GOVERNANCE.md](GOVERNANCE.md) applies.
 
 ### Added
 - SOAP 1.2 support, chosen from the WSDL bindings or with `-s 1.1|1.2|auto`.
@@ -33,5 +33,5 @@ First release.
 ### Fixed
 - Several generated-code errors found by compiling and running the output on Oracle Free (see the git history).
 
-[Unreleased]: https://github.com/pcmnac/wsdl2plsql/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/pcmnac/wsdl2plsql/releases/tag/v0.1.0
+[Unreleased]: https://github.com/pcmnac/wsdl2plsql/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/pcmnac/wsdl2plsql/releases/tag/v1.0.0

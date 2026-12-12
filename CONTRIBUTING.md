@@ -43,7 +43,7 @@ fails if the generator crashes instead of refusing the WSDL with a message. A fa
 
 ## Releases (maintainers)
 
-Update `CHANGELOG.md`, then push a tag such as `v0.1.0`. The `Release` workflow builds the jar, writes `SHA256SUMS`
+Update `CHANGELOG.md`, then push a tag such as `v1.0.0`. The `Release` workflow builds the jar, writes `SHA256SUMS`
 and a CycloneDX SBOM, attests provenance, and opens a **draft** release; review and publish it by hand.
 Verify a download with `gh attestation verify wsdl2plsql-<version>.jar --repo pcmnac/wsdl2plsql`.
 
