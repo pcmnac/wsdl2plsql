@@ -137,7 +137,6 @@ class SchemaConstructsTest {
   @Test
   void aWildcardIsRejectedWithAnExplanation(@TempDir Path dir) {
     assertThatThrownBy(() -> generate(wsdl("", "<xs:sequence><xs:any/></xs:sequence>"), false, dir))
-        .rootCause()
         .isInstanceOf(ParsingException.class)
         .hasMessageContaining("xs:any")
         .hasMessageContaining("--lenient");
@@ -176,7 +175,6 @@ class SchemaConstructsTest {
                     "<xs:sequence><xs:element name=\"a\" type=\"xs:int\"/></xs:sequence><xs:attribute name=\"flag\" type=\"xs:string\"/>"),
                 false,
                 dir))
-        .rootCause()
         .isInstanceOf(ParsingException.class)
         .hasMessageContaining("attribute 'flag'")
         .hasMessageContaining("message element");
@@ -203,7 +201,6 @@ class SchemaConstructsTest {
                     "<xs:sequence><xs:sequence maxOccurs=\"unbounded\"><xs:element name=\"a\" type=\"xs:int\"/></xs:sequence></xs:sequence>"),
                 false,
                 dir))
-        .rootCause()
         .isInstanceOf(ParsingException.class)
         .hasMessageContaining("repeating");
   }

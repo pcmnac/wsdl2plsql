@@ -17,6 +17,7 @@ import com.predic8.schema.restriction.facet.PatternFacet;
 import com.predic8.schema.restriction.facet.TotalDigitsFacet;
 import groovy.namespace.QName;
 import io.github.pcmnac.wsdl2plsql.Context;
+import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
 import io.github.pcmnac.wsdl2plsql.type.validation.FacetValidator;
 import io.github.pcmnac.wsdl2plsql.type.validation.InValidator;
 import io.github.pcmnac.wsdl2plsql.type.validation.InputValidator;
@@ -64,6 +65,9 @@ public class SimpleTypeDef extends XsdTypeDef {
 
     InValidator inValidator = null;
     for (Facet facet : baseRestriction.getFacets()) {
+      if (facet.getValue() == null) {
+        throw new ParsingException("A facet of simple type has no value.");
+      }
       if (baseRestriction instanceof StringRestriction && facet instanceof EnumerationFacet) {
         if (inValidator == null) {
           inValidator = new InValidator(getContext());
@@ -102,9 +106,14 @@ public class SimpleTypeDef extends XsdTypeDef {
   }
 
   private static QName baseOf(SimpleType simpleType) {
-    return simpleType.getRestriction() != null
-        ? simpleType.getRestriction().getBase()
-        : new QName(K.Uri.XML_SCHEMA, "string");
+    if (simpleType.getRestriction() == null) {
+      return new QName(K.Uri.XML_SCHEMA, "string");
+    }
+    if (simpleType.getRestriction().getBase() == null) {
+      throw new ParsingException(
+          "Simple type '" + simpleType.getName() + "' restricts no base type.");
+    }
+    return simpleType.getRestriction().getBase();
   }
 
   public InputValidator getInputValidator() {

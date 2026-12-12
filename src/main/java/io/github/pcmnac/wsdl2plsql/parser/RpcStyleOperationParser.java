@@ -4,6 +4,7 @@ import com.predic8.schema.Element;
 import com.predic8.wsdl.AbstractSOAPBody;
 import com.predic8.wsdl.Operation;
 import com.predic8.wsdl.Part;
+import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
 import io.github.pcmnac.wsdl2plsql.type.ElementInfo;
 import io.github.pcmnac.wsdl2plsql.type.Function;
 import io.github.pcmnac.wsdl2plsql.type.Parameter;
@@ -27,7 +28,7 @@ public class RpcStyleOperationParser extends OperationParser {
         parameters.add(partToParam(part, function, Parameter.Direction.IN, false));
       }
     } else {
-      throw new RuntimeException("No parts found in message");
+      throw new ParsingException("The message of operation has no parts.");
     }
 
     return parameters;

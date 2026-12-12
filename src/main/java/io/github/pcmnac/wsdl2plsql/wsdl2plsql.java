@@ -4,6 +4,7 @@ import com.predic8.wsdl.Definitions;
 import com.predic8.wsdl.WSDLParser;
 import io.github.pcmnac.wsdl2plsql.emitter.impl.DefaultKeywordEmitter;
 import io.github.pcmnac.wsdl2plsql.emitter.impl.DefaultSymbolNameEmitter;
+import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
 import io.github.pcmnac.wsdl2plsql.parser.OperationsParser;
 import io.github.pcmnac.wsdl2plsql.parser.TypesParser;
 import io.github.pcmnac.wsdl2plsql.type.Function;
@@ -92,6 +93,16 @@ public class wsdl2plsql implements Runnable {
 
   @Override
   public void run() {
+    try {
+      generate();
+    } catch (ParsingException e) {
+      throw e;
+    } catch (RuntimeException e) {
+      throw failure(e);
+    }
+  }
+
+  private void generate() {
     WSDLParser parser = new WSDLParser();
 
     File destination = new File(destDir);
@@ -100,7 +111,17 @@ public class wsdl2plsql implements Runnable {
     }
 
     L.info("Parsing WSDL from " + wsdlUrl);
-    Definitions defs = parser.parse(wsdlUrl);
+    Definitions defs;
+    try {
+      defs = parser.parse(wsdlUrl);
+    } catch (RuntimeException e) {
+      Throwable root = e;
+      while (root.getCause() != null) {
+        root = root.getCause();
+      }
+      throw new ParsingException(
+          "The WSDL could not be read (" + wsdlUrl + "): " + root.getMessage(), e);
+    }
 
     Context context = new Context(defs);
 
@@ -205,7 +226,7 @@ public class wsdl2plsql implements Runnable {
 
           context.clear();
         } catch (Exception e) {
-          throw new RuntimeException("\nError generating PL/SQL code", e);
+          throw failure(e);
         } finally {
           try {
             specFileWriter.close();
@@ -225,8 +246,32 @@ public class wsdl2plsql implements Runnable {
       }
 
     } catch (Exception e) {
-      throw new RuntimeException("\nError generating PL/SQL code", e);
+      throw failure(e);
     }
+  }
+
+  /**
+   * A WSDL that is incomplete or inconsistent is reported as a {@link ParsingException} that says
+   * what is wrong; anything else is a defect and keeps its stack trace.
+   */
+  private static RuntimeException failure(Exception e) {
+    Throwable root = e;
+    for (Throwable t = e; t != null; t = t.getCause()) {
+      if (t instanceof ParsingException parsing) {
+        return parsing;
+      }
+      root = t;
+    }
+    if (root.getClass().getName().startsWith("com.predic8.soamodel.")) {
+      return new ParsingException("The WSDL is not consistent: " + root.getMessage());
+    }
+    if ((root instanceof IllegalArgumentException
+            || root.getClass().getName().endsWith("GroovyCastException"))
+        && String.valueOf(root.getMessage()).contains("QName")) {
+      return new ParsingException(
+          "The WSDL has an empty or invalid name or reference: " + root.getMessage());
+    }
+    return new RuntimeException("\nError generating PL/SQL code", e);
   }
 
   @SuppressWarnings("static-access")

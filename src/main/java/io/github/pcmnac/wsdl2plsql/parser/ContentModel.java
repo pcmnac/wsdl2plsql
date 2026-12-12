@@ -16,6 +16,7 @@ import com.predic8.schema.TypeDefinition;
 import com.predic8.wsdl.Types;
 import groovy.namespace.QName;
 import io.github.pcmnac.wsdl2plsql.Context;
+import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,6 +43,9 @@ final class ContentModel {
 
   /** The attributes of a complex type, own and inherited by extension. */
   static List<Attribute> attributesOf(ComplexType type) {
+    if (type == null) {
+      throw new ParsingException("An element refers to a complex type the WSDL does not define.");
+    }
     List<Attribute> attributes = type.getAllAttributes();
     return attributes != null ? attributes : List.of();
   }

@@ -71,6 +71,10 @@ public abstract class OperationParser {
 
   public void parse(Port port, Operation operation, BindingOperation bindingOperation) {
     BindingInput bindingInput = bindingOperation.getInput();
+    if (bindingInput == null) {
+      throw new ParsingException(
+          "Operation '" + operation.getName() + "' has no input in its binding.");
+    }
     ExtensibilityOperation extensibilityOperation = bindingOperation.getOperation();
 
     AbstractSOAPBody inputSoapBody = null;
@@ -85,6 +89,10 @@ public abstract class OperationParser {
     }
 
     // FUNCTION
+    if (inputSoapBody == null) {
+      throw new ParsingException(
+          "Operation '" + operation.getName() + "' has no soap:body in its input binding.");
+    }
 
     Function function = createFunctionAndInputParameters(operation, inputSoapBody);
 
@@ -106,6 +114,10 @@ public abstract class OperationParser {
     AbstractSOAPHeader outputSoapHeader = null;
 
     BindingOutput bindingOutput = bindingOperation.getOutput();
+    if (bindingOutput == null) {
+      throw new ParsingException(
+          "Operation '" + operation.getName() + "' has no output in its binding.");
+    }
 
     for (BindingElement bindingElement : bindingOutput.getBindingElements()) {
       if (bindingElement instanceof AbstractSOAPBody) {
@@ -140,7 +152,7 @@ public abstract class OperationParser {
           }
         }
       } else {
-        throw new RuntimeException("Output Body message must have at most one part!");
+        throw new ParsingException("Output Body message must have at most one part!");
       }
     } else {
       L.debug("Function without output: {}", function.getElement().getName());
@@ -150,6 +162,9 @@ public abstract class OperationParser {
 
     processFaults(operation, bindingOperation, function);
 
+    if (port.getAddress() == null) {
+      throw new ParsingException("Port '" + port.getName() + "' has no address.");
+    }
     function.setDefaultLocation(port.getAddress().getLocation());
     function.setSoapAction(extensibilityOperation.getSoapAction());
 
@@ -231,6 +246,10 @@ public abstract class OperationParser {
     } else if (part.getElement() != null) {
       Element resultElement = context.findElement(part.getElement());
       ComplexType complexType = getComplexType(resultElement);
+      if (complexType == null) {
+        throw new ParsingException(
+            "The response element '" + resultElement.getName() + "' must have a complex type.");
+      }
       ContentModel.rejectAttributes(context, complexType);
 
       SchemaComponent schemaComponent = complexType.getModel();
@@ -294,7 +313,7 @@ public abstract class OperationParser {
     }
 
     if (param == null) {
-      throw new RuntimeException("Part doesn't have neither type nor element attributes");
+      throw new ParsingException("Part doesn't have neither type nor element attributes");
     }
 
     return param;
