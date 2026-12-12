@@ -34,7 +34,13 @@ import org.xml.sax.InputSource;
 class MutationRobustnessTest {
 
   private static final String[] NONE = new String[0];
-  private static final int MUTATIONS_PER_FILE = 100;
+
+  /**
+   * {@code -Dmutations=N} and {@code -Dmutation.seed=S} widen the search (see the fuzz workflow).
+   */
+  private static final int MUTATIONS_PER_FILE = Integer.getInteger("mutations", 100);
+
+  private static final long SEED = Long.getLong("mutation.seed", 42L);
 
   private static final List<Path> CORPUS =
       List.of(
@@ -49,7 +55,7 @@ class MutationRobustnessTest {
     List<String> crashes = new ArrayList<>();
     for (Path source : CORPUS) {
       String original = Files.readString(source, StandardCharsets.UTF_8);
-      Random random = new Random(42);
+      Random random = new Random(SEED);
       for (int i = 0; i < MUTATIONS_PER_FILE; i++) {
         String mutated = mutate(original, random);
         Path wsdl = dir.resolve("m.wsdl");
@@ -89,7 +95,12 @@ class MutationRobustnessTest {
       }
     }
     if (!crashes.isEmpty()) {
-      fail(crashes.size() + " damaged WSDLs crashed the generator:\n" + String.join("\n", crashes));
+      fail(
+          crashes.size()
+              + " damaged WSDLs crashed the generator (seed "
+              + SEED
+              + "):\n"
+              + String.join("\n", crashes));
     }
   }
 

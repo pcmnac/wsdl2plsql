@@ -698,6 +698,9 @@ public class FunctionBodyWriter extends BaseWriter {
 
     if (type instanceof ComplexTypeDef) {
       RecordType recordType = (RecordType) getContext().getCustomType(type.getId());
+      if (recordType == null) {
+        throw new ParsingException("An element refers to a complex type the WSDL does not define.");
+      }
       String elementPath = pathPrefix + "/" + toXPathNode(element, loopVar);
       for (Field field : recordType.getElementMembers()) {
         String fieldName = field.name();

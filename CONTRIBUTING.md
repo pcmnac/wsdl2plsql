@@ -35,6 +35,12 @@ Short, imperative messages in the form `<gitmoji> <type>(<scope>): <message>`, f
 
 Report vulnerabilities privately as described in [SECURITY.md](./SECURITY.md), not in public issues.
 
+## Fuzzing
+
+The `Fuzz` workflow (weekly, or run it by hand) damages the example WSDLs at random, 1500 times each, with a new seed every run, and
+fails if the generator crashes instead of refusing the WSDL with a message. A failure uploads the crashing WSDLs; to repeat a run locally:
+`./mvnw test -Dtest=MutationRobustnessTest -Dmutations=1500 -Dmutation.seed=<seed from the log>`.
+
 ## Releases (maintainers)
 
 Update `CHANGELOG.md`, then push a tag such as `v0.1.0`. The `Release` workflow builds the jar, writes `SHA256SUMS`
