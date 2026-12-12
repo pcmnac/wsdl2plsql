@@ -17,6 +17,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Input validation from the XSD facets `length`, `minLength`, `maxLength`, `pattern` and numeric ranges, besides `enumeration`.
 - `xs:list` and `xs:union` simple types (sent as text) instead of crashing the generator.
 - A WSDL that is incomplete or inconsistent (missing binding, port type, soap:body, names or references) is refused with a message that says what is wrong, instead of a stack trace.
+- `xs:any` inside a type as a raw XML `CLOB` field.
 
 ### Changed
 - Java package moved from `br.gov.serpro` to `io.github.pcmnac.wsdl2plsql`.

@@ -582,6 +582,21 @@ public class FunctionBodyWriter extends BaseWriter {
 
       body.l(level, "%s := %s ||\n", request.name(), request.name());
 
+    } else if (element.isRawXml()) {
+      // xs:any: the XML goes in as it is, without a wrapping element.
+      body.l("'';\n");
+      body.l(
+          level,
+          "%s %s %s %s %s",
+          ke.ifKey(),
+          prefix + name,
+          ke.is() + " " + ke.not(),
+          ke.nullKey(),
+          ke.then());
+      body.l(level + 1, "%s := %s || %s;", request.name(), request.name(), prefix + name);
+      body.l(level, "%s %s;", ke.end(), ke.ifKey());
+      body.a(level, "%s := %s || ", request.name(), request.name());
+
     } else if (type instanceof SimpleTypeDef) {
       SimpleTypeDef simpleTypeDef = (SimpleTypeDef) type;
 
@@ -809,6 +824,36 @@ public class FunctionBodyWriter extends BaseWriter {
       // END;
       body.l(baseLevel + 1, "%s;", ke.end());
 
+    } else if (element.isRawXml()) {
+      // xs:any: every child element of the enclosing element that no other field claimed.
+      StringBuilder claimed = new StringBuilder();
+      for (String sibling : element.getRawSiblings()) {
+        claimed
+            .append(claimed.length() == 0 ? "" : " or ")
+            .append("local-name()=\"" + sibling + "\"");
+      }
+      String selector = claimed.length() == 0 ? "*" : "*[not(" + claimed + ")]";
+      body.l();
+      body.l(level, "-- extract the xs:any content");
+      body.l(
+          level,
+          "%s := %s.extract('%s/%s', %s);",
+          varTempNode.name(),
+          response.name(),
+          pathPrefix,
+          selector,
+          varNsMap.name());
+      body.l(
+          level,
+          "%s %s %s %s %s %s",
+          ke.ifKey(),
+          varTempNode.name(),
+          ke.is(),
+          ke.not(),
+          ke.nullKey(),
+          ke.then());
+      body.l(level + 1, "%s := %s.getClobVal();", prefix + name, varTempNode.name());
+      body.l(level, "%s %s;", ke.end(), ke.ifKey());
     } else {
       // Utils.l(body, level, "IF wl_response_body.existsNode('" + elementPrefix + "/" +
       // toXPathNode(elementName,

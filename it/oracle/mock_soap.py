@@ -77,6 +77,21 @@ class Handler(BaseHTTPRequestHandler):
                 "</tns:book></tns:GetBookResult>"
             )
             return self.reply(200, ctype_out, envelope(ns, result))
+        if action == "http://contacts.example.com/GetContacts":
+            result = (
+                '<tns:GetContactsResult xmlns:tns="http://contacts.example.com/">'
+                "<tns:Contact><tns:Id>7</tns:Id><tns:Name>Ana</tns:Name>"
+                "<tns:Birthday>1990-05-17T00:00:00Z</tns:Birthday>"
+                '<ext:vip xmlns:ext="urn:ext" level="gold">yes</ext:vip></tns:Contact>'
+                "</tns:GetContactsResult>"
+            )
+            return self.reply(200, ctype_out, envelope(ns, result))
+        if action == "http://contacts.example.com/SaveContact":
+            # the xs:any content must arrive as XML, not as escaped text
+            if '<ext:vip xmlns:ext="urn:ext">yes</ext:vip>' not in text:
+                return self.reply(400, "text/plain", "xs:any content missing or escaped")
+            result = '<tns:SaveContactResult xmlns:tns="http://contacts.example.com/">true</tns:SaveContactResult>'
+            return self.reply(200, ctype_out, envelope(ns, result))
         if action == "urn:example:bookstore/PlaceOrder":
             customer = re.search(r"<tns:customer>(.*?)</tns:customer>", text)
             shipping = re.search(r"<tns:shipping>(.*?)</tns:shipping>", text)

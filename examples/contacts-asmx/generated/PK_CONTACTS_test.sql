@@ -79,6 +79,7 @@ BEGIN
 
             END LOOP;
             dbms_output.put_line('            m_birthday: ' || (TO_CHAR(wl_result.m_contact(i2).m_birthday,'YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM')));
+            dbms_output.put_line('            m_any: ' || wl_result.m_contact(i2).m_any);
 
         END LOOP;
 
@@ -130,6 +131,7 @@ BEGIN
 
         END LOOP;
         wl_contact.m_birthday := TO_TIMESTAMP_TZ('2014-01-01T12:55:10.456-03:00', 'YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM');
+        wl_contact.m_any := NULL;
 
         dbms_output.put_line('---------------------------');
         dbms_output.put_line('Invoking fc_save_contact()');

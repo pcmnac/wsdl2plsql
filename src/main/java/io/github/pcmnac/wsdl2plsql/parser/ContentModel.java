@@ -17,6 +17,7 @@ import com.predic8.wsdl.Types;
 import groovy.namespace.QName;
 import io.github.pcmnac.wsdl2plsql.Context;
 import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
+import io.github.pcmnac.wsdl2plsql.type.RawXmlElement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,9 +25,10 @@ import java.util.List;
  * Flattens the content model of a complex type (sequence, choice, all, nested groups and type
  * extension) into the list of elements that become record fields or function parameters.
  *
- * <p>Whatever cannot be represented (wildcards, group references, attributes, simple content,
- * repeating groups) is reported through {@link Context#unsupported(String)}: generation fails with
- * a message naming the construct, instead of silently producing a request that lacks it.
+ * <p>A wildcard ({@code xs:any}) becomes a raw XML field. Whatever cannot be represented (group
+ * references, attributes, simple content, repeating groups) is reported through {@link
+ * Context#unsupported(String)}: generation fails with a message naming the construct, instead of
+ * silently producing a request that lacks it.
  */
 final class ContentModel {
 
@@ -38,6 +40,17 @@ final class ContentModel {
   static List<Particle> elementsOf(Context context, ComplexType type) {
     List<Particle> particles = new ArrayList<>();
     collect(context, type, particles);
+    List<String> names = new ArrayList<>();
+    for (Particle particle : particles) {
+      if (!(particle.element() instanceof RawXmlElement)) {
+        names.add(particle.element().getName());
+      }
+    }
+    for (Particle particle : particles) {
+      if (particle.element() instanceof RawXmlElement raw) {
+        raw.getSiblings().addAll(names);
+      }
+    }
     return particles;
   }
 
@@ -109,7 +122,9 @@ final class ContentModel {
             optional || choice || "0".equals(String.valueOf(nested.getMinOccurs()));
         flatten(context, nested, nestedOptional, owner, out);
       } else if (particle instanceof Any) {
-        context.unsupported(owner + " contains an xs:any wildcard.");
+        long already = out.stream().filter(p -> p.element() instanceof RawXmlElement).count();
+        out.add(
+            new Particle(new RawXmlElement(already == 0 ? "any" : "any" + (already + 1)), true));
       } else if (particle instanceof GroupRef) {
         context.unsupported(owner + " contains an xs:group reference.");
       }

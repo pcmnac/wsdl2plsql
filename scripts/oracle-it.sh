@@ -77,4 +77,5 @@ echo "== calling the generated clients"
 sqlapp @/work/it/oracle/calculator.sql
 sqlapp @/work/it/oracle/calculator-soap12.sql
 sqlapp @/work/it/oracle/bookstore.sql
+sqlapp @/work/it/oracle/contacts.sql
 echo "== all checks passed"

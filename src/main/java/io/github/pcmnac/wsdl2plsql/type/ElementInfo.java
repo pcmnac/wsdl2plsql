@@ -15,6 +15,10 @@ public class ElementInfo {
 
   private boolean attribute;
 
+  private boolean rawXml;
+
+  private java.util.List<String> rawSiblings = java.util.List.of();
+
   public ElementInfo(String name) {
     this(name, null);
   }
@@ -52,6 +56,21 @@ public class ElementInfo {
     // .getSchema().getTargetNamespace() : null);
 
     setOptional(Integer.parseInt(element.getMinOccurs()) == 0);
+
+    if (element instanceof RawXmlElement raw) {
+      this.rawXml = true;
+      this.rawSiblings = raw.getSiblings();
+    }
+  }
+
+  /** True for an {@code xs:any} wildcard, carried as raw XML in a CLOB. */
+  public boolean isRawXml() {
+    return rawXml;
+  }
+
+  /** For a raw XML field: local names of the sibling elements, left out when reading a response. */
+  public java.util.List<String> getRawSiblings() {
+    return rawSiblings;
   }
 
   public String getName() {

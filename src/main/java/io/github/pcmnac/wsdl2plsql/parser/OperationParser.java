@@ -256,6 +256,12 @@ public abstract class OperationParser {
 
       if (schemaComponent instanceof ModelGroup) {
         ModelGroup modelGroup = (ModelGroup) schemaComponent;
+        if (modelGroup.getParticles().stream().anyMatch(p -> p instanceof com.predic8.schema.Any)) {
+          context.unsupported(
+              "the response element '"
+                  + resultElement.getName()
+                  + "' contains an xs:any wildcard directly (it is supported inside the types it contains).");
+        }
         if (modelGroup.getElements().size() > 1) {
           throw new ParsingException(
               "Return complex type should be at most one child:" + complexType);

@@ -134,18 +134,53 @@ class SchemaConstructsTest {
         .contains("IF wp_c IS NOT NULL THEN");
   }
 
-  @Test
-  void aWildcardIsRejectedWithAnExplanation(@TempDir Path dir) {
-    assertThatThrownBy(() -> generate(wsdl("", "<xs:sequence><xs:any/></xs:sequence>"), false, dir))
-        .isInstanceOf(ParsingException.class)
-        .hasMessageContaining("xs:any")
-        .hasMessageContaining("--lenient");
-    assertThat(dir.resolve("out/PK_T.sql")).doesNotExist();
-  }
-
   private static final String TYPE_WITH_ATTRIBUTES =
       "<xs:complexType name=\"T\"><xs:sequence><xs:element name=\"v\" type=\"xs:int\"/></xs:sequence>"
           + "<xs:attribute name=\"id\" type=\"xs:string\"/><xs:attribute name=\"n\" type=\"xs:int\"/></xs:complexType>";
+
+  @Test
+  void aWildcardInARequestBecomesARawXmlParameter(@TempDir Path dir) throws IOException {
+    String body =
+        generate(
+            wsdl(
+                "",
+                "<xs:sequence><xs:element name=\"id\" type=\"xs:int\"/><xs:any minOccurs=\"0\" processContents=\"lax\"/></xs:sequence>"),
+            false,
+            dir);
+
+    assertThat(body)
+        .contains("wp_any IN CLOB")
+        .contains("IF wp_any IS NOT NULL THEN")
+        .contains("wl_request := wl_request || wp_any;");
+  }
+
+  @Test
+  void aWildcardInsideAResponseTypeReadsTheElementsNoFieldClaimed(@TempDir Path dir)
+      throws IOException {
+    String body =
+        generate(
+            wsdl(
+                    "<xs:complexType name=\"Box\"><xs:sequence><xs:element name=\"label\" type=\"xs:string\"/><xs:any minOccurs=\"0\"/></xs:sequence></xs:complexType>",
+                    "<xs:sequence><xs:element name=\"a\" type=\"xs:int\"/></xs:sequence>")
+                .replace(
+                    "<xs:element name=\"x\" type=\"xs:int\"/>",
+                    "<xs:element name=\"box\" type=\"tns:Box\"/>"),
+            false,
+            dir);
+
+    assertThat(body).contains("*[not(local-name()=\"label\")]").contains(".getClobVal();");
+  }
+
+  @Test
+  void aWildcardDirectlyInTheResponseIsRejected(@TempDir Path dir) {
+    String wsdl =
+        wsdl("", "<xs:sequence><xs:element name=\"a\" type=\"xs:int\"/></xs:sequence>")
+            .replace("<xs:element name=\"x\" type=\"xs:int\"/>", "<xs:any minOccurs=\"0\"/>");
+    assertThatThrownBy(() -> generate(wsdl, false, dir))
+        .isInstanceOf(ParsingException.class)
+        .hasMessageContaining("xs:any")
+        .hasMessageContaining("--lenient");
+  }
 
   @Test
   void attributesBecomeFieldsAndAreWrittenIntoTheOpeningTagWhenSet(@TempDir Path dir)
