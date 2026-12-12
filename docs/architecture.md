@@ -73,7 +73,7 @@ classDiagram
 ```
 
 `ITypeDef` is the bridge from an XSD type to its PL/SQL spelling: `XsdTypeDef` for the built-in XSD types, `SimpleTypeDef` for
-restrictions (with an `InputValidator` for enumerations), `ComplexTypeDef` for records and `ArrayTypeDef` for repeated elements.
+restrictions (with an `InputValidator` built from the facets), `ComplexTypeDef` for records and `ArrayTypeDef` for repeated elements.
 
 ## Naming and reserved words
 

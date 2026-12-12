@@ -5,12 +5,43 @@ import com.predic8.schema.restriction.BaseRestriction;
 import com.predic8.schema.restriction.StringRestriction;
 import com.predic8.schema.restriction.facet.EnumerationFacet;
 import com.predic8.schema.restriction.facet.Facet;
+import com.predic8.schema.restriction.facet.FractionDigits;
+import com.predic8.schema.restriction.facet.LengthFacet;
+import com.predic8.schema.restriction.facet.MaxExclusiveFacet;
+import com.predic8.schema.restriction.facet.MaxInclusiveFacet;
+import com.predic8.schema.restriction.facet.MaxLengthFacet;
+import com.predic8.schema.restriction.facet.MinExclusiveFacet;
+import com.predic8.schema.restriction.facet.MinInclusiveFacet;
+import com.predic8.schema.restriction.facet.MinLengthFacet;
+import com.predic8.schema.restriction.facet.PatternFacet;
+import com.predic8.schema.restriction.facet.TotalDigitsFacet;
 import io.github.pcmnac.wsdl2plsql.Context;
+import io.github.pcmnac.wsdl2plsql.type.validation.FacetValidator;
 import io.github.pcmnac.wsdl2plsql.type.validation.InValidator;
 import io.github.pcmnac.wsdl2plsql.type.validation.InputValidator;
 import io.github.pcmnac.wsdl2plsql.util.U;
+import java.util.Set;
 
 public class SimpleTypeDef extends XsdTypeDef {
+  private static final Set<String> NUMERIC =
+      Set.of(
+          "decimal",
+          "double",
+          "float",
+          "byte",
+          "int",
+          "integer",
+          "long",
+          "negativeInteger",
+          "nonNegativeInteger",
+          "nonPositiveInteger",
+          "positiveInteger",
+          "short",
+          "unsignedLong",
+          "unsignedInt",
+          "unsignedShort",
+          "unsignedByte");
+
   private InputValidator inputValidator;
 
   private int maxSize;
@@ -23,19 +54,44 @@ public class SimpleTypeDef extends XsdTypeDef {
     baseType = new XsdTypeDef(context, simpleType.getRestriction().getBase());
 
     BaseRestriction baseRestriction = simpleType.getRestriction();
-    if (baseRestriction instanceof StringRestriction) {
-      InValidator inValidator = null;
+    boolean numeric = NUMERIC.contains(simpleType.getRestriction().getBase().getLocalPart());
 
-      for (Facet facet : baseRestriction.getFacets()) {
-        if (facet instanceof EnumerationFacet) {
-          if (inValidator == null) {
-            inValidator = new InValidator(getContext());
-            inputValidator = inValidator;
-          }
-          maxSize = Math.max(maxSize, facet.getValue().length());
-          inValidator.addValidValue("'" + facet.getValue() + "'");
+    InValidator inValidator = null;
+    for (Facet facet : baseRestriction.getFacets()) {
+      if (baseRestriction instanceof StringRestriction && facet instanceof EnumerationFacet) {
+        if (inValidator == null) {
+          inValidator = new InValidator(getContext());
         }
+        maxSize = Math.max(maxSize, facet.getValue().length());
+        inValidator.addValidValue("'" + facet.getValue() + "'");
       }
+    }
+
+    FacetValidator validator = new FacetValidator(getContext(), inValidator);
+    for (Facet facet : baseRestriction.getFacets()) {
+      String v = facet.getValue();
+      if (facet instanceof LengthFacet) {
+        validator.setLength(v);
+      } else if (facet instanceof MinLengthFacet) {
+        validator.setMinLength(v);
+      } else if (facet instanceof MaxLengthFacet) {
+        validator.setMaxLength(v);
+      } else if (facet instanceof PatternFacet) {
+        validator.addPattern(v);
+      } else if (numeric && facet instanceof MinInclusiveFacet) {
+        validator.setMinInclusive(v);
+      } else if (numeric && facet instanceof MaxInclusiveFacet) {
+        validator.setMaxInclusive(v);
+      } else if (numeric && facet instanceof MinExclusiveFacet) {
+        validator.setMinExclusive(v);
+      } else if (numeric && facet instanceof MaxExclusiveFacet) {
+        validator.setMaxExclusive(v);
+      } else if (facet instanceof TotalDigitsFacet || facet instanceof FractionDigits) {
+        getContext().warn("totalDigits/fractionDigits facet");
+      }
+    }
+    if (!validator.isEmpty()) {
+      inputValidator = validator;
     }
   }
 
