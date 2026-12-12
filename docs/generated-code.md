@@ -31,7 +31,7 @@ sequenceDiagram
     F->>F: validate enumerations
     F->>F: build the SOAP envelope (escaped values)
     F->>H: pr_post(url, request, soapAction)
-    H->>S: POST text/xml
+    H->>S: POST (text/xml or application/soap+xml)
     S-->>H: status + body
     H-->>F: wl_response_status, wl_response_text
     F->>F: XMLTYPE.createXml(response)

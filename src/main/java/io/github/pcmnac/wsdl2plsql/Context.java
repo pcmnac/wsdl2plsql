@@ -2,7 +2,6 @@ package io.github.pcmnac.wsdl2plsql;
 
 import com.predic8.schema.Element;
 import com.predic8.schema.SimpleType;
-import com.predic8.wsdl.Binding;
 import com.predic8.wsdl.Definitions;
 import com.predic8.wsdl.Port;
 import com.predic8.wsdl.Service;
@@ -19,8 +18,10 @@ import io.github.pcmnac.wsdl2plsql.util.U;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author 04343650413
@@ -122,6 +123,15 @@ public class Context {
 
   public String getProtocol() {
     return protocol;
+  }
+
+  /** The real envelope namespace of the SOAP version being generated. */
+  public String getEnvelopeNamespace() {
+    return K.Protocol.SOAP_1_2.equals(protocol) ? K.Uri.SOAP_12_ENVELOPE : K.Uri.SOAP_11_ENVELOPE;
+  }
+
+  public boolean isSoap12() {
+    return K.Protocol.SOAP_1_2.equals(protocol);
   }
 
   public void setProtocol(String protocol) {
@@ -260,11 +270,11 @@ public class Context {
     StringBuilder decl = new StringBuilder();
 
     for (Map.Entry<String, String> entry : namespacePrefixes.entrySet()) {
-      decl.append("xmlns:")
-          .append(entry.getValue())
-          .append("=\"")
-          .append(entry.getKey())
-          .append("\" ");
+      String uri = entry.getKey();
+      if (K.Uri.SOAP_ENVELOPE.equals(uri)) {
+        uri = getEnvelopeNamespace();
+      }
+      decl.append("xmlns:").append(entry.getValue()).append("=\"").append(uri).append("\" ");
     }
 
     return decl.toString();
@@ -297,32 +307,54 @@ public class Context {
     return exceptions.get(xmlParsingExceptionId);
   }
 
-  public void resolveProtocol(String preferredProtocol) {
+  /**
+   * Chooses the SOAP version from the bindings of the WSDL. With no preference the newest version
+   * found wins (1.2 over 1.1).
+   *
+   * @param preferredProtocol {@link K.Protocol#SOAP_1_1}, {@link K.Protocol#SOAP_1_2} or null
+   * @param strict when true and the preferred version is not in the WSDL, fail instead of falling
+   *     back to the other one
+   */
+  public void resolveProtocol(String preferredProtocol, boolean strict) {
     String[] supported = {K.Protocol.SOAP_1_2, K.Protocol.SOAP_1_1};
 
-    if (getDefs().getServices().size() > 0) {
-      Service service = getDefs().getServices().get(0);
-      for (String supportedProtocol : supported) {
-        for (Port port : service.getPorts()) {
-          Binding binding = port.getBinding();
+    if (getDefs().getServices().isEmpty()) {
+      throw new ParsingException("The WSDL does not declare any service.");
+    }
 
-          String protocol = (String) binding.getProtocol();
-
-          if (protocol.equals(supportedProtocol)) {
-            setProtocol(protocol);
-            if (preferredProtocol == null || protocol.equals(preferredProtocol)) {
-              return;
-            }
-          }
+    Set<String> found = new LinkedHashSet<>();
+    for (Service service : getDefs().getServices()) {
+      for (Port port : service.getPorts()) {
+        Object protocol = port.getBinding().getProtocol();
+        if (protocol != null) {
+          found.add(protocol.toString());
         }
       }
-
-      if (getProtocol() == null) {
-        throw new ParsingException("No supported protocol found in WSDL.");
-      }
-    } else {
-      throw new ParsingException("More than one service is not supported.");
     }
+
+    if (preferredProtocol != null && found.contains(preferredProtocol)) {
+      setProtocol(preferredProtocol);
+      return;
+    }
+    if (preferredProtocol != null && strict) {
+      throw new ParsingException(
+          "The WSDL has no "
+              + K.Protocol.label(preferredProtocol)
+              + " binding (found: "
+              + found.stream().map(K.Protocol::label).toList()
+              + ").");
+    }
+    for (String supportedProtocol : supported) {
+      if (found.contains(supportedProtocol)) {
+        setProtocol(supportedProtocol);
+        return;
+      }
+    }
+    throw new ParsingException("No supported protocol found in WSDL (SOAP 1.1 or 1.2 binding).");
+  }
+
+  public void resolveProtocol(String preferredProtocol) {
+    resolveProtocol(preferredProtocol, false);
   }
 
   public int nextExceptionId() {

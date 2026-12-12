@@ -7,6 +7,10 @@ public interface K {
   public static interface Protocol {
     String SOAP_1_1 = "SOAP11";
     String SOAP_1_2 = "SOAP12";
+
+    static String label(String protocol) {
+      return SOAP_1_2.equals(protocol) ? "SOAP 1.2" : "SOAP 1.1";
+    }
   }
 
   public static interface Tag {
@@ -52,6 +56,14 @@ public interface K {
 
   public static interface Uri {
     String XML_SCHEMA = "http://www.w3.org/2001/XMLSchema";
+
+    /**
+     * SOAP 1.1 envelope namespace; also the internal key for "the envelope namespace" of any
+     * version.
+     */
     String SOAP_ENVELOPE = "http://schemas.xmlsoap.org/soap/envelope/";
+
+    String SOAP_11_ENVELOPE = SOAP_ENVELOPE;
+    String SOAP_12_ENVELOPE = "http://www.w3.org/2003/05/soap-envelope";
   }
 }

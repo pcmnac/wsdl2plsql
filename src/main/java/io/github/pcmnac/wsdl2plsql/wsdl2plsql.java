@@ -40,6 +40,9 @@ public class wsdl2plsql implements Runnable {
   private String[] services;
   private boolean debuggingOutput;
 
+  /** {@code K.Protocol} constant, or null to pick the newest version the WSDL declares. */
+  private String soapProtocol;
+
   private static final Logger L = LoggerFactory.getLogger(wsdl2plsql.class);
 
   public wsdl2plsql(
@@ -59,6 +62,26 @@ public class wsdl2plsql implements Runnable {
     this.debuggingOutput = debuggingOutput;
   }
 
+  /**
+   * Forces a SOAP version.
+   *
+   * @param soapVersion {@code "1.1"}, {@code "1.2"} or null/{@code "auto"} for the newest version
+   *     the WSDL declares
+   */
+  public wsdl2plsql withSoapVersion(String soapVersion) {
+    if (soapVersion == null || soapVersion.isBlank() || "auto".equalsIgnoreCase(soapVersion)) {
+      this.soapProtocol = null;
+    } else if ("1.1".equals(soapVersion)) {
+      this.soapProtocol = K.Protocol.SOAP_1_1;
+    } else if ("1.2".equals(soapVersion)) {
+      this.soapProtocol = K.Protocol.SOAP_1_2;
+    } else {
+      throw new IllegalArgumentException(
+          "Unknown SOAP version '" + soapVersion + "': use 1.1, 1.2 or auto.");
+    }
+    return this;
+  }
+
   @Override
   public void run() {
     WSDLParser parser = new WSDLParser();
@@ -75,7 +98,9 @@ public class wsdl2plsql implements Runnable {
 
     context.setServices(services);
     context.setPackageName(packageName);
-    context.resolveProtocol(K.Protocol.SOAP_1_2);
+    // With no explicit version, the newest one the WSDL declares wins (1.2 over 1.1).
+    context.resolveProtocol(
+        soapProtocol == null ? K.Protocol.SOAP_1_2 : soapProtocol, soapProtocol != null);
     context.setDebuggingMode(debuggingOutput);
 
     context.setKeywordEmitter(new DefaultKeywordEmitter());
@@ -282,6 +307,15 @@ public class wsdl2plsql implements Runnable {
             .withDescription("Generates client with debugging output") //
             .create("d"));
 
+    options.addOption(
+        OptionBuilder //
+            .withArgName("1.1|1.2|auto") //
+            .hasArg() //
+            .withLongOpt("soap-version") //
+            .withDescription(
+                "SOAP version of the generated client. Default 'auto': 1.2 when the WSDL has a SOAP 1.2 binding, else 1.1.") //
+            .create("s"));
+
     CommandLineParser parser = new BasicParser();
     try {
       CommandLine line = parser.parse(options, args);
@@ -350,6 +384,7 @@ public class wsdl2plsql implements Runnable {
       String[] srvs = new String[services.size()];
 
       boolean debugging = line.hasOption("d");
+      String soapVersion = line.getOptionValue("s", "auto");
 
       wsdl2plsql wsdl2plsql =
           new wsdl2plsql(
@@ -360,11 +395,13 @@ public class wsdl2plsql implements Runnable {
               operations.toArray(ops),
               operationsPerPackage,
               debugging);
+      wsdl2plsql.withSoapVersion(soapVersion);
 
       try {
         wsdl2plsql.run();
       } catch (Exception e) {
-        e.printStackTrace();
+        L.error("Generation failed", e);
+        System.exit(1);
       }
     } catch (Exception exp) {
       // oops, something went wrong

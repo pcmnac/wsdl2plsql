@@ -61,6 +61,13 @@ The fault record has `m_faultcode`, `m_faultstring` and `m_faultactor`. Catch `e
 One run generates one package from all (or the selected) operations of the WSDL. A WSDL with several services contributes all
 their operations unless you filter with [`-ws`](cli.md); a long list can be split across packages with `-p`.
 
+## SOAP version
+
+The client speaks **SOAP 1.2** when the WSDL declares a 1.2 binding and **SOAP 1.1** otherwise; `-s` overrides it
+(see [SOAP version](cli.md#soap-version-s)). The version changes the envelope namespace, the content type, how the action is sent and
+the shape of the fault record (`ex_soap_fault`): 1.1 has `m_faultcode`, `m_faultstring`, `m_faultactor`; 1.2 has `m_code`
+(with `m_value` and `m_sub_code`), `m_reason` (`m_text`), `m_node` and `m_role`.
+
 ## SOAP style
 
 Document/literal and RPC/literal bindings are supported. The generator chooses the parser by binding style, so WSDLs without a

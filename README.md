@@ -26,12 +26,14 @@ Options (`-h` prints them):
 | `-i`, `--wsdl-input <src>` | WSDL location: a local path or a URL |
 | `-n`, `--package-name <name>` | PL/SQL package name |
 | `-o`, `--output-dir <path>` | Output directory |
+| `-s`, `--soap-version <1.1\|1.2\|auto>` | SOAP version of the client. Default `auto`: 1.2 when the WSDL has a SOAP 1.2 binding, otherwise 1.1 |
 | `-d`, `--debug` | Generate the client with `dbms_output` debugging output |
 | `-p`, `--operations-per-package <n>` | Split a big WSDL into several packages (`<name>_partNN`) to stay under PL/SQL program size limits |
 | `-ws`, `--wsdl-services <s1,s2...>` / `-wsp <path>` | Only these services (inline or from a `.properties` file, one per line) |
 | `-wo`, `--wsdl-operations <o1,o2...>` / `-wop <path>` | Only these operations (same two forms) |
 
-The request is always generated as SOAP 1.2 (`resolveProtocol(K.Protocol.SOAP_1_2)` in `wsdl2plsql.java`).
+The SOAP version follows the WSDL: a SOAP 1.2 binding produces a 1.2 client (2003 envelope namespace, `application/soap+xml`, 1.2 fault),
+otherwise a 1.1 client. `-s` forces a version and fails if the WSDL has no such binding.
 
 ### Example
 

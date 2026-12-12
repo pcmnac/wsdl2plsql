@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The calculator with a SOAP 1.2 binding: the generated client uses the 2003 envelope namespace and application/soap+xml. -->
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap12/"
+             xmlns:tns="urn:example:calculator"
+             xmlns:xs="http://www.w3.org/2001/XMLSchema"
+             targetNamespace="urn:example:calculator">
+  <types>
+    <xs:schema targetNamespace="urn:example:calculator" elementFormDefault="qualified">
+      <xs:complexType name="AddRequest">
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="AddResponse">
+        <xs:sequence>
+          <xs:element name="sum" type="xs:long"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:element name="Add" type="tns:AddRequest"/>
+      <xs:element name="AddResult" type="tns:AddResponse"/>
+    </xs:schema>
+  </types>
+  <message name="AddIn"><part name="parameters" element="tns:Add"/></message>
+  <message name="AddOut"><part name="parameters" element="tns:AddResult"/></message>
+  <portType name="CalculatorPortType">
+    <operation name="Add">
+      <input message="tns:AddIn"/>
+      <output message="tns:AddOut"/>
+    </operation>
+  </portType>
+  <binding name="CalculatorBinding" type="tns:CalculatorPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Add">
+      <soap:operation soapAction="urn:example:calculator/Add" style="document"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+  <service name="Calculator">
+    <port name="CalculatorPort" binding="tns:CalculatorBinding">
+      <soap:address location="http://localhost:8080/calculator"/>
+    </port>
+  </service>
+</definitions>

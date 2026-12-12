@@ -24,6 +24,7 @@ class ExamplesTest {
   @ParameterizedTest(name = "{0}")
   @CsvSource({
     "calculator, calculator.wsdl, pk_calculator",
+    "calculator-soap12, calculator-soap12.wsdl, pk_calculator_soap12",
     "bookstore, bookstore.wsdl, pk_bookstore",
     "weather-rpc, weather.wsdl, pk_weather"
   })
