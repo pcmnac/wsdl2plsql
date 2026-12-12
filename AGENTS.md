@@ -1,7 +1,7 @@
 # AGENTS.md
 
 `wsdl2plsql`: a Java 21 command-line program that generates Oracle PL/SQL client code (package spec, body, test script) for a SOAP
-service from its WSDL. Parsing uses `soa-model-core` (predic8), templating uses Mustache.
+service from its WSDL. Parsing uses `soa-model-core` (predic8), templating uses Mustache (`src/main/resources/*.mustache`: text that is the same for every WSDL; the writers still build the parts that follow the WSDL).
 
 ## Layout
 

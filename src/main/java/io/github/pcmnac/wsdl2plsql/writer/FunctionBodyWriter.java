@@ -1,8 +1,5 @@
 package io.github.pcmnac.wsdl2plsql.writer;
 
-import com.github.mustachejava.DefaultMustacheFactory;
-import com.github.mustachejava.Mustache;
-import com.github.mustachejava.MustacheFactory;
 import io.github.pcmnac.wsdl2plsql.Context;
 import io.github.pcmnac.wsdl2plsql.emitter.IKeywordEmitter;
 import io.github.pcmnac.wsdl2plsql.exception.ParsingException;
@@ -22,9 +19,6 @@ import io.github.pcmnac.wsdl2plsql.util.K;
 import io.github.pcmnac.wsdl2plsql.util.SB;
 import io.github.pcmnac.wsdl2plsql.util.U;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.StringWriter;
-import java.io.Writer;
 import java.util.HashMap;
 import java.util.List;
 
@@ -946,19 +940,11 @@ public class FunctionBodyWriter extends BaseWriter {
     return toQName(element) + (loopVar != null ? "[' || " + loopVar + " || ']" : "");
   }
 
-  private String generateUtilFunctions() throws IOException {
-    MustacheFactory mf = new DefaultMustacheFactory();
-    InputStreamReader template =
-        new InputStreamReader(
-            getClass().getClassLoader().getResourceAsStream("util-functions.txt.mustache"));
-    Mustache m = mf.compile(template, "util-functions");
-
+  private String generateUtilFunctions() {
     HashMap<String, Object> templateVars = new HashMap<String, Object>();
     templateVars.put("debugging?", getContext().isDebuggingMode());
     templateVars.put("soap12?", getContext().isSoap12());
 
-    Writer writer = m.execute(new StringWriter(), templateVars);
-
-    return writer.toString();
+    return Templates.render("util-functions.txt.mustache", templateVars);
   }
 }
