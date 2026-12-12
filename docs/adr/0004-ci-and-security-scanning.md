@@ -1,3 +1,7 @@
+---
+description: "Decision: CI, CodeQL, dependency review and the other security scanning."
+---
+
 # 0004. CI and security scanning
 
 - Status: Accepted

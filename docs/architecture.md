@@ -1,3 +1,7 @@
+---
+description: "How the generator works: parse the WSDL, build an intermediate model, write the package spec, body and test script."
+---
+
 # Architecture
 
 wsdl2plsql is a single Java program with a classic compiler shape: **parse, build an intermediate model, write**.

@@ -12,6 +12,7 @@ service from its WSDL. Parsing uses `soa-model-core` (predic8), templating uses 
 - `.mvn/wrapper/`: Maven wrapper (distribution and jar pinned by SHA-256).
 - `.github/workflows/`: `ci.yml` (`./mvnw -B -ntp verify`, dependency review) and `codeql.yml`.
 - `docs/adr/`: decision records.
+- `scripts/build-ai-files.py`: run by the docs workflow after the site build; writes `llms.txt`, `llms-full.txt`, Markdown copies of the pages and JSON-LD into `_site/`. Every page under `docs/` needs a front matter `description:` (it feeds the page meta tag and `llms.txt`) and must be in the `nav` of `mkdocs.yml`.
 
 ## Commands
 

@@ -1,3 +1,7 @@
+---
+description: "Decision: Spotless formatting and SpotBugs analysis run in the verify phase."
+---
+
 # 0003. Spotless and SpotBugs in `verify`
 
 - Status: Accepted

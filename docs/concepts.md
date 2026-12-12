@@ -1,3 +1,7 @@
+---
+description: "How WSDL and XSD map to PL/SQL: naming, type mapping, records, VARRAYs, facets validation, attributes, xs:any, exceptions."
+---
+
 # Concepts
 
 ## From WSDL to PL/SQL

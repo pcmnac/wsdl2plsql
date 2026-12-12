@@ -1,9 +1,15 @@
+---
+description: "Frequently asked questions and the exact limitations: supported Oracle versions, XSD constructs that are rejected, facets left to the server."
+---
+
 # FAQ and limitations
 
 ## Limitations
 
 - **Constructs rejected with an error** (use `--lenient` to skip them): an `xs:any` directly in the response message and attributes of the message
   element itself, `xs:group` references, simple content and repeating groups. The error names the element or type, so nothing is dropped silently.
+- **Not supported at all:** WS-Security (UsernameToken, signatures, encryption) and MTOM/SwA attachments. What the client offers is HTTP Basic
+  authentication, extra HTTP headers (for example an API key) and TLS through an Oracle wallet; see [Security](security.md).
 - **Supported XSD types** are the ones in the [mapping table](concepts.md#type-mapping); anything else stops generation with
   `Unsupported type`.
 - **Some facets are left to the server.** `totalDigits`, `fractionDigits`, `whiteSpace`, range facets on dates, and patterns that use constructs Oracle regular expressions lack (`\p{…}`, `\i`, `\c`, character class subtraction) are not checked in PL/SQL. The generator logs a warning for each.

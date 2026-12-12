@@ -1,3 +1,7 @@
+---
+description: "The example WSDLs (calculator, SOAP 1.2, bookstore, weather RPC, ASMX-style contacts) with their generated PL/SQL."
+---
+
 # Examples
 
 Three WSDLs in [`examples/`](https://github.com/pcmnac/wsdl2plsql/tree/main/examples), each with the PL/SQL generated from it

@@ -1,3 +1,7 @@
+---
+description: "Decision: build the documentation site with Zensical and publish it to GitHub Pages."
+---
+
 # 0005. Documentation site on Zensical
 
 - Status: Accepted

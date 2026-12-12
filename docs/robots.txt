@@ -1,0 +1,5 @@
+# Everything is public documentation: crawlers, including AI assistants and their search tools, are welcome.
+User-agent: *
+Allow: /
+
+Sitemap: https://pcmnac.github.io/wsdl2plsql/sitemap.xml

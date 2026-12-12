@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use wsdl2plsql, please cite it as below."
+title: "wsdl2plsql"
+abstract: "Generates Oracle PL/SQL client code (package specification, body and test script) for a SOAP 1.1 or 1.2 service from its WSDL. A Java 21 command-line program; the generated code calls the service with UTL_HTTP."
+type: software
+authors:
+  - family-names: "Coutinho"
+    given-names: "Paulo"
+repository-code: "https://github.com/pcmnac/wsdl2plsql"
+url: "https://pcmnac.github.io/wsdl2plsql/"
+license: MIT
+keywords:
+  - wsdl
+  - soap
+  - plsql
+  - oracle
+  - code generator

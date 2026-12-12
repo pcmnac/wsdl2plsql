@@ -1,3 +1,7 @@
+---
+description: "A guided tour of the generated package: call flow, configuration procedures (timeout, auth, wallet, headers), fault and error handling."
+---
+
 # Generated code
 
 A guided tour of what a package does, using the [calculator example](examples.md) (`pk_calculator`).
