@@ -5,6 +5,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `xs:group` references (named groups) are expanded in place, in a type or as the whole content of a message element. The `minOccurs` of the reference itself is not exposed by the schema library, so a group is treated as present.
+- `totalDigits` and `fractionDigits` facets on numeric types become input checks.
+
+### Changed
+- The release workflow builds the jar once and reuses it for the container image and the release, so only one job reaches Maven Central.
+
 ## [1.0.0] - 2026-12-12
 
 First release. From here on the compatibility policy in [GOVERNANCE.md](GOVERNANCE.md) applies.

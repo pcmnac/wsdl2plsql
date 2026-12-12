@@ -584,6 +584,9 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
                                     IF wp_line(i6).m_quantity > 100 THEN
                                         RAISE_APPLICATION_ERROR(-20002, 'wp_line(i6).m_quantity must be <= 100.');
                                     END IF;
+                                    IF LENGTH(REGEXP_REPLACE(REPLACE(TO_CHAR(ABS(wp_line(i6).m_quantity), 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,'''), '.', ''), '^0+(.)', '\1')) > 3 THEN
+                                        RAISE_APPLICATION_ERROR(-20002, 'wp_line(i6).m_quantity must have at most 3 digits.');
+                                    END IF;
 
                                     wl_request := wl_request ||
                                     '<tns:quantity>' || wp_line(i6).m_quantity || '</tns:quantity>' || 

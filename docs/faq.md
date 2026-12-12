@@ -7,12 +7,12 @@ description: "Frequently asked questions and the exact limitations: supported Or
 ## Limitations
 
 - **Constructs rejected with an error** (use `--lenient` to skip them): an `xs:any` directly in the response message and attributes of the message
-  element itself, `xs:group` references, simple content and repeating groups. The error names the element or type, so nothing is dropped silently.
+  element itself, simple content and repeating groups. The error names the element or type, so nothing is dropped silently.
 - **Not supported at all:** WS-Security (UsernameToken, signatures, encryption) and MTOM/SwA attachments. What the client offers is HTTP Basic
   authentication, extra HTTP headers (for example an API key) and TLS through an Oracle wallet; see [Security](security.md).
 - **Supported XSD types** are the ones in the [mapping table](concepts.md#type-mapping); anything else stops generation with
   `Unsupported type`.
-- **Some facets are left to the server.** `totalDigits`, `fractionDigits`, `whiteSpace`, range facets on dates, and patterns that use constructs Oracle regular expressions lack (`\p{…}`, `\i`, `\c`, character class subtraction) are not checked in PL/SQL. The generator logs a warning for each.
+- **Some facets are left to the server.** `whiteSpace`, range facets on dates, and patterns that use constructs Oracle regular expressions lack (`\p{…}`, `\i`, `\c`, character class subtraction) are not checked in PL/SQL. The generator logs a warning for each.
 - **Messages with several body parts** are not supported ("Output Body message must have at most one part").
 - **Verified on one Oracle version.** Besides comparing the generated text with the expected output, CI compiles every example in
   Oracle Database Free 23ai and calls the SOAP 1.1 and 1.2 calculators against a mock server (a sum and a fault each). Other Oracle
