@@ -324,15 +324,20 @@ public class FunctionBodyWriter extends BaseWriter {
 
       RecordType exceptionRecordType = (RecordType) getContext().getCustomType(exceptionTypeId);
 
-      String faultStringfieldName = exceptionRecordType.getMembers().get(1).name();
+      // SOAP 1.1: faultstring; SOAP 1.2: Reason/Text. The message is a CLOB, but
+      // raise_application_error takes at most 2048 characters.
+      String faultMessage =
+          exceptionRecordName + "." + exceptionRecordType.getMembers().get(1).name();
+      if (getContext().isSoap12()) {
+        faultMessage += "." + getContext().getSymbolNameEmitter().field(null, "Text", null, null);
+      }
 
       // RAISE err_fault
       body.l(
           INDENT + 2,
-          "raise_application_error(%d, %s.%s);\n",
+          "raise_application_error(%d, dbms_lob.substr(%s, 2000, 1));\n",
           getContext().getSoapFaultException().getNumber(),
-          exceptionRecordName,
-          faultStringfieldName);
+          faultMessage);
     }
 
     // END IF;
@@ -568,10 +573,14 @@ public class FunctionBodyWriter extends BaseWriter {
         body.a(level, "%s := %s || ", request.name(), request.name());
 
       } else {
-        body.l("'';\n");
-
         if (simpleTypeDef.getInputValidator() != null) {
+          // Close the running concatenation, validate, then start a new assignment: a bare
+          // expression after the validator would not compile.
+          body.l("'';\n");
           body.l(simpleTypeDef.getInputValidator().emit(level, prefix + name));
+          body.a(level, "%s := %s ||\n", request.name(), request.name());
+        } else {
+          body.l();
         }
 
         body.a(

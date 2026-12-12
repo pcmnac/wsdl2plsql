@@ -258,7 +258,7 @@ public class TestsWriter extends BaseWriter {
     } else if (type instanceof SimpleTypeDef) {
       InputValidator validator = ((SimpleTypeDef) type).getInputValidator();
       if (validator != null) {
-        block.l(depth, "%s := %s;", var, validator.randomValue());
+        block.l(depth, "%s := %s;", var, validator.sampleValue());
       } else {
         block.l(depth, "%s := %s;", var, generateValue(type.getXsdType().getLocalPart()));
       }

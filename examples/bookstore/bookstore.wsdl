@@ -49,9 +49,16 @@
           <xs:element name="quantity" type="xs:int"/>
         </xs:sequence>
       </xs:complexType>
+      <xs:simpleType name="Shipping">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="STANDARD"/>
+          <xs:enumeration value="EXPRESS"/>
+        </xs:restriction>
+      </xs:simpleType>
       <xs:complexType name="PlaceOrderRequest">
         <xs:sequence>
           <xs:element name="customer" type="xs:string"/>
+          <xs:element name="shipping" type="tns:Shipping"/>
           <xs:element name="line" type="tns:OrderLine" maxOccurs="unbounded"/>
         </xs:sequence>
       </xs:complexType>

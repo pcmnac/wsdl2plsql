@@ -5,7 +5,7 @@ A richer document/literal service: `GetBook`, `SearchBooks` and `PlaceOrder`.
 It exercises most of the type mapping:
 
 - a record (`Book`) with a repeating element (`author`, unbounded) that becomes a `VARRAY`
-- a simple type with a facet (`Isbn`, max length 13)
+- a simple type with a facet (`Isbn`, max length 13) and an enumeration (`Shipping`), which the generated code validates before sending
 - `decimal`, `date`, `boolean` and optional `base64Binary` fields
 - a nested record in a request (`OrderLine`)
 

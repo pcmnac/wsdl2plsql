@@ -41,7 +41,8 @@ public class FunctionBodyWriterTest {
 
     final String output = new FunctionBodyWriter(context).write();
 
-    final String expected = "raise_application_error(-20001, ex_soap_fault.m_faultstring);";
+    final String expected =
+        "raise_application_error(-20001, dbms_lob.substr(ex_soap_fault.m_faultstring, 2000, 1));";
 
     assertThat(output).contains(expected);
   }

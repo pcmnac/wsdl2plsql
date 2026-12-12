@@ -134,6 +134,7 @@ CREATE OR REPLACE PACKAGE pk_bookstore AS
      * @author wsdl2plsql (generated)
      * 
      * @param wp_customer {urn:example:bookstore}customer
+     * @param wp_shipping {urn:example:bookstore}shipping
      * @param wp_line {urn:example:bookstore}line
      * @param wp_url Service URL
      * 
@@ -145,6 +146,8 @@ CREATE OR REPLACE PACKAGE pk_bookstore AS
     FUNCTION fc_place_order (
         -- {urn:example:bookstore}customer
         wp_customer IN CLOB,
+        -- {urn:example:bookstore}shipping
+        wp_shipping IN CLOB,
         -- {urn:example:bookstore}line
         wp_line IN tp_va_order_line,
         -- url
