@@ -55,6 +55,31 @@ sequenceDiagram
 
 These helpers are generated into every package, so a package has no dependency on another one and can be installed on its own.
 
+## Client configuration
+
+Each package declares a few procedures that configure the HTTP client for the session; none of them changes the function signatures.
+
+| Procedure | Effect |
+|---|---|
+| `pr_set_timeout(seconds)` | How long to wait for the server (default 60). A timeout raises `ORA-29276` |
+| `pr_set_basic_auth(user, password)` | HTTP Basic authentication for the following calls |
+| `pr_set_wallet(path, password)` | Oracle wallet for `https://` (`UTL_HTTP.SET_WALLET`) |
+| `pr_set_header(name, value)` | An extra header on every call, such as an API key |
+| `pr_clear_headers` | Forgets the extra headers and the Basic credentials |
+
+```sql
+BEGIN
+  pk_service.pr_set_timeout(30);
+  pk_service.pr_set_header('X-Api-Key', 'secret-from-a-vault');
+  ... pk_service.fc_operation(...) ...
+  pk_service.pr_clear_headers;
+END;
+/
+```
+
+The request body is sent as UTF-8 and `Content-Length` counts bytes, so non-ASCII text arrives intact. An HTTP answer outside 2xx
+that is not a SOAP fault raises `ORA-20001` with the status; the connection is always released, even when the call fails.
+
 ## The generated test
 
 `PK_X_test.sql` declares one block per operation with placeholder values, calls the function and prints the result and the network

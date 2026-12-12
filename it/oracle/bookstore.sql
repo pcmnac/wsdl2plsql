@@ -35,6 +35,55 @@ BEGIN
             NULL;
     END;
 
+    -- Content-Length counts bytes: a name with a non-ASCII character must arrive intact
+    wl_result := pk_bookstore.fc_place_order(UNISTR('Jos\00E9'), 'EXPRESS', wl_lines, 'http://127.0.0.1:8080/bookstore');
+    IF wl_result.m_order_id <> 'ORD-' || UNISTR('Jos\00E9') || '-EXPRESS' THEN
+        raise_application_error(-20999, 'non-ASCII value was damaged: ' || wl_result.m_order_id);
+    END IF;
+
+    -- an HTTP error that is not a SOAP fault must not look like an empty result
+    BEGIN
+        wl_result := pk_bookstore.fc_place_order('unavailable', 'EXPRESS', wl_lines, 'http://127.0.0.1:8080/bookstore');
+        raise_application_error(-20999, 'expected the 503 to be reported');
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF SQLCODE <> -20001 OR SQLERRM NOT LIKE '%status 503%' THEN
+                raise_application_error(-20999, 'wrong error for 503: ' || SQLERRM);
+            END IF;
+    END;
+
+    -- Basic authentication
+    BEGIN
+        wl_result := pk_bookstore.fc_place_order('needs-auth', 'EXPRESS', wl_lines, 'http://127.0.0.1:8080/bookstore');
+        raise_application_error(-20999, 'expected 401 without credentials');
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF SQLCODE <> -20001 OR SQLERRM NOT LIKE '%status 401%' THEN
+                raise_application_error(-20999, 'wrong error for 401: ' || SQLERRM);
+            END IF;
+    END;
+    pk_bookstore.pr_set_basic_auth('svc', 's3cret');
+    wl_result := pk_bookstore.fc_place_order('needs-auth', 'EXPRESS', wl_lines, 'http://127.0.0.1:8080/bookstore');
+    pk_bookstore.pr_clear_headers;
+
+    -- custom header
+    pk_bookstore.pr_set_header('X-Api-Key', 'k-123');
+    wl_result := pk_bookstore.fc_place_order('needs-key', 'EXPRESS', wl_lines, 'http://127.0.0.1:8080/bookstore');
+    pk_bookstore.pr_clear_headers;
+
+    -- timeout (the mock answers after 3 seconds)
+    pk_bookstore.pr_set_timeout(1);
+    BEGIN
+        wl_result := pk_bookstore.fc_place_order('slow', 'EXPRESS', wl_lines, 'http://127.0.0.1:8080/bookstore');
+        raise_application_error(-20999, 'expected a timeout');
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF SQLCODE <> -29276 THEN
+                raise_application_error(-20999, 'wrong error for the timeout: ' || SQLERRM);
+            END IF;
+    END;
+    pk_bookstore.pr_set_timeout(60);
+
     -- attributes read back from a response
     wl_book := pk_bookstore.fc_get_book('9780131103627', 'http://127.0.0.1:8080/bookstore');
     IF wl_book.m_attr_id <> 'bk-7' OR wl_book.m_attr_rating <> 5 THEN

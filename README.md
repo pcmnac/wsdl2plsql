@@ -63,13 +63,12 @@ three files with the command above and review the diff.
 
 The generated package is a starting point, not a hardened client. What it does and what you must provide:
 
-- **HTTPS needs a wallet.** The code only calls `utl_http.begin_request`; it never calls `utl_http.set_wallet`. For `https://` services
-  (the sample's default URL is HTTPS) set the wallet in the session before the call, for example
-  `utl_http.set_wallet('file:/path/to/wallet', NULL)`, and keep the wallet password out of source code. Plain `http://` traffic is
+- **HTTPS needs a wallet.** Call `pk_x.pr_set_wallet('file:/path/to/wallet', wallet_password)` in the session before the first call to an
+  `https://` service (the sample's default URL is HTTPS), and keep the wallet password out of source code. Plain `http://` traffic is
   unencrypted.
-- **No credentials in the generated code.** It sends no `Authorization` header and stores no user or password. If the service needs
-  authentication, add it outside the generated package (for example `utl_http.set_authentication` with a secret read from a protected
-  store), and do not paste secrets into the WSDL or the generated files.
+- **No credentials in the generated code.** Nothing is stored. For HTTP Basic use `pk_x.pr_set_basic_auth(user, password)`, for API keys
+  `pk_x.pr_set_header(name, value)`, with secrets read from a protected store; `pk_x.pr_clear_headers` forgets them. Do not paste secrets
+  into the WSDL or the generated files.
 - **XML injection.** String values are escaped with `dbms_xmlgen.convert(..., dbms_xmlgen.entity_encode)` before they are placed in the
   SOAP envelope, and values read from the response are decoded the same way. Other types are converted by type masks (numbers, dates).
   The element names come from the WSDL, so only generate from a WSDL you trust.
@@ -79,8 +78,8 @@ The generated package is a starting point, not a hardened client. What it does a
   database connects; keep it fixed or validate it, and use the Oracle network ACL (`DBMS_NETWORK_ACL_ADMIN`) to restrict the reachable hosts.
 - The generator itself parses the WSDL and any schema it imports, possibly over the network. Run it only on WSDL files you trust.
 
-Known limitation: the helper sets `Content-Length` from `length(wp_data)`, which counts characters, not bytes, so non-ASCII payloads
-should be tested against your service.
+Each package also declares `pr_set_timeout`, `pr_set_basic_auth`, `pr_set_wallet`, `pr_set_header` and `pr_clear_headers` to configure
+the HTTP client per session (see the documentation site).
 
 ## Supply-chain protections
 

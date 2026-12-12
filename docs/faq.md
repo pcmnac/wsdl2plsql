@@ -8,7 +8,6 @@
   `Unsupported type`.
 - **Only enumeration facets are enforced.** Length, pattern and range restrictions map to the base type with no check.
 - **Messages with several body parts** are not supported ("Output Body message must have at most one part").
-- **`Content-Length` counts characters, not bytes** (`length(wp_data)`), so non-ASCII payloads should be tested against your service.
 - **Verified on one Oracle version.** Besides comparing the generated text with the expected output, CI compiles every example in
   Oracle Database Free 23ai and calls the SOAP 1.1 and 1.2 calculators against a mock server (a sum and a fault each). Other Oracle
   versions are not tested: compile the output in your environment and report anything that does not.

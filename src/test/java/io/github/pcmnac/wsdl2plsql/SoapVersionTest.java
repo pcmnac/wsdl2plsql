@@ -33,7 +33,7 @@ class SoapVersionTest {
 
     assertThat(body).contains("xmlns:soapenv=\"" + NS_12 + "\"").doesNotContain(NS_11);
     assertThat(body).contains("application/soap+xml; charset=utf-8; action=");
-    assertThat(body).doesNotContain("'SOAPAction'").doesNotContain("'text/xml'");
+    assertThat(body).doesNotContain("'SOAPAction'").doesNotContain("'text/xml; charset=utf-8'");
     assertThat(body).contains("soapenv:Code/soapenv:Value").contains("soapenv:Reason/soapenv:Text");
   }
 
@@ -42,7 +42,7 @@ class SoapVersionTest {
     String body = generate("/sample-service.wsdl", null, out);
 
     assertThat(body).contains("=\"" + NS_11 + "\"").doesNotContain(NS_12);
-    assertThat(body).contains("'text/xml'").contains("'SOAPAction'");
+    assertThat(body).contains("'text/xml; charset=utf-8'").contains("'SOAPAction'");
     assertThat(body).contains("faultcode").doesNotContain("application/soap+xml");
   }
 

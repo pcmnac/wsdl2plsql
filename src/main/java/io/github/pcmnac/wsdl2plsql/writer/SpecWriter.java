@@ -79,6 +79,21 @@ public class SpecWriter extends BaseWriter {
       }
     }
 
+    spec.l(
+        1,
+        "-- CLIENT CONFIGURATION (applies to the session, for every function of this package)\n");
+    spec.l(1, "-- Seconds to wait for the server; default 60.");
+    spec.l(1, "PROCEDURE pr_set_timeout(wp_seconds IN INTEGER);\n");
+    spec.l(1, "-- HTTP Basic authentication for the following calls; pr_clear_headers removes it.");
+    spec.l(1, "PROCEDURE pr_set_basic_auth(wp_user IN VARCHAR2, wp_password IN VARCHAR2);\n");
+    spec.l(1, "-- Oracle wallet with the certificates for https:// (UTL_HTTP.SET_WALLET).");
+    spec.l(
+        1, "PROCEDURE pr_set_wallet(wp_path IN VARCHAR2, wp_password IN VARCHAR2 DEFAULT NULL);\n");
+    spec.l(1, "-- Extra HTTP header sent with every call, for example an API key.");
+    spec.l(1, "PROCEDURE pr_set_header(wp_name IN VARCHAR2, wp_value IN VARCHAR2);\n");
+    spec.l(1, "-- Forgets the extra headers and the Basic credentials.");
+    spec.l(1, "PROCEDURE pr_clear_headers;\n");
+
     // END packageName;
     spec.l(String.format("%s %s;", ke.end(), packageName));
     // SQL*Plus and SQLcl only run a PL/SQL unit once the slash terminator is read.
