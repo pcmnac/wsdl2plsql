@@ -218,7 +218,7 @@ public class TypesParser {
     return fault;
   }
 
-  private void dissectComplexType(ComplexType complexType) {
+  void dissectComplexType(ComplexType complexType) {
     // System.out.println("Complex Type: " + complexType.getName());
     RecordType recordType = new RecordType(context, complexType);
 

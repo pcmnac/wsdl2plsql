@@ -432,9 +432,9 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
         -- url
         wp_url VARCHAR2
     )
-    RETURN CLOB
+    RETURN tp_rc_place_order_response
     AS
-        wl_result CLOB;
+        wl_result tp_rc_place_order_response;
         wl_request CLOB;
         wl_response_status INTEGER;
         wl_response_text CLOB;
@@ -515,7 +515,21 @@ CREATE OR REPLACE PACKAGE BODY pk_bookstore AS
         -- extract value of tns:orderId
         wl_temp_node := wl_response_body.extract('/tns:orderId/child::node()', wl_ns_map);
         IF wl_temp_node IS NOT NULL THEN
-            wl_result := dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode);
+            wl_result.m_order_id := dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode);
+        END IF;
+
+
+        -- extract value of tns:total
+        wl_temp_node := wl_response_body.extract('/tns:total/child::node()', wl_ns_map);
+        IF wl_temp_node IS NOT NULL THEN
+            wl_result.m_total := (TO_NUMBER(dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode), '9999999999.99'));
+        END IF;
+
+
+        -- extract value of tns:estimatedDelivery
+        wl_temp_node := wl_response_body.extract('/tns:estimatedDelivery/child::node()', wl_ns_map);
+        IF wl_temp_node IS NOT NULL THEN
+            wl_result.m_estimated_delivery := (fc_to_date(dbms_xmlgen.convert(wl_temp_node.getClobVal(), dbms_xmlgen.entity_decode)));
         END IF;
 
         RETURN wl_result;

@@ -8,6 +8,7 @@
 | input part / element child | parameter `wp_<name>` |
 | endpoint | last parameter `wp_url`, default taken from the WSDL address when present |
 | output element | function return value |
+| response with several child elements | function returns one record (`tp_rc_<response>`) with a field for each element |
 | complex type | `RECORD` named `tp_rc_<type>`, fields `m_<name>` |
 | element with `maxOccurs > 1` / `unbounded` | `VARRAY(100000)` named `tp_va_<type>` |
 | `xs:choice` | all alternatives become optional parameters or fields; set the one you want, the others stay `NULL` and are not sent |

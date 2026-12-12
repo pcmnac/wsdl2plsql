@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""A tiny SOAP calculator used by the Oracle integration test.
+"""A tiny SOAP server used by the Oracle integration test.
 
 It answers the `Add` operation of examples/calculator (SOAP 1.1) and examples/calculator-soap12
-(SOAP 1.2) on the same URL, choosing the version from the request's Content-Type, and it is strict
+(SOAP 1.2) on the same URL, choosing the version from the request's Content-Type, and the
+`PlaceOrder` operation of examples/bookstore (SOAP 1.1, a response with several elements). It is strict
 about what a real server would check: the envelope namespace must match the media type, SOAP 1.1
 needs a SOAPAction header and SOAP 1.2 carries the action in the media type. A request with a = -1
 is answered with a SOAP fault in the matching version.
@@ -47,17 +48,37 @@ class Handler(BaseHTTPRequestHandler):
 
         if ctype.startswith("application/soap+xml"):
             ns, version = NS12, "1.2"
-            if 'action="urn:example:calculator/Add"' not in ctype:
-                return self.reply(400, "text/plain", "SOAP 1.2 action missing from Content-Type")
+            m = re.search(r'action="([^"]*)"', ctype)
+            action = m.group(1) if m else None
         elif ctype.startswith("text/xml"):
             ns, version = NS11, "1.1"
-            if self.headers.get("SOAPAction") != '"urn:example:calculator/Add"':
+            raw_action = self.headers.get("SOAPAction")
+            if raw_action is None or not (raw_action.startswith('"') and raw_action.endswith('"')):
                 return self.reply(400, "text/plain", "SOAP 1.1 needs a quoted SOAPAction header")
+            action = raw_action[1:-1]
         else:
             return self.reply(415, "text/plain", f"unsupported media type {ctype}")
 
         if f'="{ns}"' not in text:
             return self.reply(400, "text/plain", f"envelope is not in the SOAP {version} namespace")
+
+        ctype_out = "application/soap+xml; charset=utf-8" if version == "1.2" else "text/xml; charset=utf-8"
+
+        if action == "urn:example:bookstore/PlaceOrder":
+            customer = re.search(r"<tns:customer>(.*?)</tns:customer>", text)
+            shipping = re.search(r"<tns:shipping>(.*?)</tns:shipping>", text)
+            lines = re.findall(r"<tns:line>.*?</tns:line>", text)
+            if not customer or not shipping or len(lines) != 2:
+                return self.reply(400, "text/plain", "customer, shipping and two lines are required")
+            result = (
+                '<tns:PlaceOrderResult xmlns:tns="urn:example:bookstore">'
+                f"<tns:orderId>ORD-{customer.group(1)}-{shipping.group(1)}</tns:orderId>"
+                "<tns:total>30.50</tns:total><tns:estimatedDelivery>2026-12-24</tns:estimatedDelivery>"
+                "</tns:PlaceOrderResult>"
+            )
+            return self.reply(200, ctype_out, envelope(ns, result))
+        if action != "urn:example:calculator/Add":
+            return self.reply(400, "text/plain", f"unknown action {action}")
 
         a = re.search(r"<tns:a>(-?\d+)</tns:a>", text)
         b = re.search(r"<tns:b>(-?\d+)</tns:b>", text)
@@ -65,7 +86,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, "text/plain", "a and b are required")
         a, b = int(a.group(1)), int(b.group(1))
 
-        ctype_out = "application/soap+xml; charset=utf-8" if version == "1.2" else "text/xml; charset=utf-8"
         if a == -1:
             if version == "1.2":
                 fault = (

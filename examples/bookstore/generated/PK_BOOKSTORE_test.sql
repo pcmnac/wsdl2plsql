@@ -119,7 +119,7 @@ BEGIN
     -- test skeleton for: fc_place_order
     DECLARE
 
-        wl_result CLOB;
+        wl_result pk_bookstore.tp_rc_place_order_response;
         wl_customer CLOB;
         wl_shipping CLOB;
         wl_line pk_bookstore.tp_va_order_line;
@@ -148,7 +148,10 @@ BEGIN
         wl_result := pk_bookstore.fc_place_order(wl_customer, wl_shipping, wl_line);
 
         dbms_output.put_line('network time: ' || round((dbms_utility.get_time() - t) * 10) || 'ms');
-        dbms_output.put_line('wl_result: ' || (dbms_xmlgen.convert(wl_result, dbms_xmlgen.entity_encode)));
+        dbms_output.put_line('wl_result:');
+        dbms_output.put_line('    m_order_id: ' || (dbms_xmlgen.convert(wl_result.m_order_id, dbms_xmlgen.entity_encode)));
+        dbms_output.put_line('    m_total: ' || (TRIM(TO_CHAR(wl_result.m_total, '9999999999.99'))));
+        dbms_output.put_line('    m_estimated_delivery: ' || (TO_CHAR(wl_result.m_estimated_delivery, 'YYYY-MM-DD')));
 
     EXCEPTION
 
