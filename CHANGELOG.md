@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
 ### Fixed
 - An operation with `use="encoded"` (rpc/encoded) is refused with a message, or skipped with `--lenient`. Before, the tool generated literal XML that the server would reject.
 
@@ -44,5 +46,6 @@ First release. From here on the compatibility policy in [GOVERNANCE.md](GOVERNAN
 ### Fixed
 - Several generated-code errors found by compiling and running the output on Oracle Free (see the git history).
 
-[Unreleased]: https://github.com/pcmnac/wsdl2plsql/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/pcmnac/wsdl2plsql/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/pcmnac/wsdl2plsql/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/pcmnac/wsdl2plsql/releases/tag/v1.0.0
