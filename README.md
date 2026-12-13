@@ -1,5 +1,11 @@
 # wsdl2plsql
 
+[![CI](https://github.com/pcmnac/wsdl2plsql/actions/workflows/ci.yml/badge.svg)](https://github.com/pcmnac/wsdl2plsql/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/pcmnac/wsdl2plsql)](https://github.com/pcmnac/wsdl2plsql/releases/latest)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/pcmnac/wsdl2plsql/badge)](https://scorecard.dev/viewer/?uri=github.com/pcmnac/wsdl2plsql)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18098/badge)](https://www.bestpractices.dev/projects/18098)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 > **In short.** `wsdl2plsql` turns a WSDL (SOAP 1.1 or 1.2, document or RPC style) into an Oracle PL/SQL package that calls the service with `UTL_HTTP`:
 > typed functions, records and collections for the messages, SOAP fault handling, input validation from the XSD facets, and a test script.
 > Use it when an Oracle database must consume a SOAP web service. Do not use it for REST/JSON services, or when you need WS-Security
